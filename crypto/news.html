@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyframe · Catalyst Desk</title>
+<style>
+/*TENOR_CSS*/
+:root{color-scheme:dark} .term{grid-template-columns:225px minmax(0,1fr) 280px}
+.brand,.cmd{width:225px} .watch{grid-area:side;border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+.workspace{grid-area:main;overflow:auto;padding:12px;min-width:0}
+.evidence{grid-area:ticket;border-left:1px solid var(--line);overflow:auto;background:var(--panel)}
+.deskfoot{grid-area:foot;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:23px}
+.cap{padding:10px 12px;border-bottom:1px solid var(--line);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut)}
+.lead{display:grid;width:100%;text-align:left;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.lead:hover,.lead[aria-pressed=true]{background:var(--sel)}.lead strong{font-size:13px}
+.box{border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden;margin-bottom:12px}
+.boxbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.pad{padding:12px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.035em}h2{font-size:12px}
+.hero{padding:15px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hero p{margin-top:4px;color:var(--tx-2)}.score{font-size:27px;text-align:right}.score small{display:block;font:10px var(--sans);color:var(--mut)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}.metric{padding:9px 10px;border-right:1px solid var(--line)}
+.metric span{display:block;color:var(--mut);font-size:10px}.metric b{font:600 12px var(--mono)}
+.report{display:block;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.report small{display:block;color:var(--mut);margin-bottom:5px}.report:hover{background:var(--raise)}
+.parts{display:flex;justify-content:space-between;padding:4px 0}.chart{width:100%;height:290px;display:block}.chart text{fill:var(--mut);font:10px var(--mono)}.chart .grid{stroke:var(--line)}
+#readout{min-height:18px;padding:1px 10px 8px}.amberline{padding:8px 12px;border-top:1px solid var(--line);color:var(--amber)}
+.scenarioGrid{display:grid;grid-template-columns:1fr 1fr}.scenarioGrid>div{padding:12px}.scenarioGrid>div+div{border-left:1px solid var(--line)}
+.scenarioGrid h3{margin:0 0 6px;font-size:12px}.scenarioGrid p{margin:5px 0}.chart{height:clamp(260px,44vh,510px)}
+.chartTools{display:flex;flex-wrap:wrap;gap:5px;padding:9px 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.chartTools button,.chartTools select{font:10px var(--mono);border:1px solid var(--line-2);background:var(--panel);border-radius:4px;color:var(--tx-2);padding:5px 6px}
+.chartTools button[aria-pressed=true]{color:var(--acc);background:var(--sel)}.chartTools button:disabled{opacity:.45}
+.stillCanvas{display:block;width:100%;height:clamp(300px,51vh,720px);touch-action:none}.chartNote{padding:5px 9px;color:var(--tx-2);font-size:11px}
+#windows{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.term.chartOnly{height:100vh;grid-template-columns:minmax(0,1fr);grid-template-rows:44px 38px minmax(0,1fr) 24px;grid-template-areas:"hdr" "bar" "main" "foot"}
+.chartOnly .watch,.chartOnly .evidence,.chartOnly .workspace>section:not(.chartBox){display:none}
+.chartOnly .workspace{padding:8px}.chartOnly .stillCanvas{height:calc(100vh - 270px);min-height:220px}
+
+.marketTable{overflow:auto}.marketTable table{width:100%;border-collapse:collapse;white-space:nowrap}
+.marketTable td,.marketTable th{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line)}
+.marketTable td:nth-child(2),.marketTable th:nth-child(2){text-align:left}.marketTable button:hover{color:var(--acc)}.marketTable tbody tr{cursor:pointer}.marketTable tbody tr:hover{background:var(--raise)}
+.marketTable th button{color:var(--tx-2)}.marketTable small{display:block;color:var(--mut)}
+.marketSelect{background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:4px;margin-left:6px;font:11px var(--mono)}
+[hidden]{display:none!important}
+@media(max-width:900px){.term{grid-template-columns:170px minmax(0,1fr) 210px}.brand,.cmd{width:170px}}
+@media(max-width:675px){.term{height:auto;min-height:100vh;grid-template-columns:126px minmax(0,1fr);grid-template-rows:44px 38px minmax(480px,auto) auto 24px;grid-template-areas:"hdr hdr" "bar bar" "side main" "ticket ticket" "foot foot"} .brand,.cmd{width:126px}.metrics{grid-template-columns:repeat(2,1fr)}html,body{overflow:auto}.chart{height:230px}.lead{padding:8px}.hero{padding:9px}}
+</style>
+<div class="term">
+<header class="hdr"><div class="brand"><b>KEYFRAME</b><span>Crypto catalyst desk</span></div>
+<nav class="tabs"><button class="tab on" id="deskTab">Monitor</button><button class="tab" id="marketTab">Market</button><button class="tab" id="newsTab">News tape</button></nav>
+<div class="hdr-r"><button id="focusChart" class="hbtn" aria-pressed="false">Chart only</button><button id="reload" class="hbtn">Reload</button></div></header>
+<div class="bar"><label class="cmd"><span class="cmd-k">/</span><input id="q" placeholder="Ticker · Enter to open" aria-label="Search"></label>
+<div class="sub" id="filters"><button class="chip" id="openTicker">Open ticker ↵</button><span class="sep"></span><button class="chip on" data-side="All">All setups</button><button class="chip" data-side="Bullish">Long bias</button><button class="chip" data-side="Bearish">Short bias</button><select class="marketSelect" id="capFilter" aria-label="Market cap filter"><option value="all">Any cap</option><option value="small">Under $300M</option><option value="mid">$300M–$2B</option><option value="large">$2B and up</option><option value="unknown">Cap unavailable</option></select></div></div>
+<aside class="watch"><div class="cap">Ranked watchlist</div><div id="list"></div></aside>
+<main class="workspace" id="main"></main><aside class="evidence" id="evidence"></aside>
+<footer class="deskfoot m mut" id="status"></footer>
+</div>
+<script>
+/*CHART_ENGINE*/
+const data=/*PAYLOAD*/null;
+if(!data)location.replace('output/news.html');
+else {
+const $=id=>document.getElementById(id);
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const time=s=>new Date(s*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const px=n=>n.toLocaleString(undefined,{maximumSignificantDigits:6});
+const pct=n=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(1)+'%':'—';
+const color=n=>n>=0?'up':'down';
+const label=r=>r.bias==='Bullish'?'Long bias':'Short bias';
+const leads=data.leads||[];
+const historyCache=new Map();
+let activeChart=null, historyId=0;
+let active, direction='All', hours=72, tape=false, marketView=false, lookup=null, requestId=0;
+const key=r=>r.coin+' '+r.bias+' '+r.event;
+const compact=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1});
+const usd=n=>Number.isFinite(n)&&n>0?'$'+compact.format(n):'—';
+const cmc=data.cmc||{};
+let marketSort='rank', marketAscending=true, marketLimit=100;
+function capMatch(cap){
+ const size=$('capFilter').value, known=Number.isFinite(cap)&&cap>0;
+ return size==='all'||(size==='unknown'&&!known)||(known&&
+  ((size==='small'&&cap<3e8)||(size==='mid'&&cap>=3e8&&cap<2e9)||(size==='large'&&cap>=2e9)));
+}
+function cmcTime(section){
+ const value=cmc[section];
+ if(!value?.fetched)return 'unavailable';
+ return (value.error||Date.now()/1000-value.fetched>1800?'stale · ':'')+time(value.fetched)+(value.source?' · '+value.source:'');
+}
+function metric(name,value,cls=''){
+ return '<div class="metric"><span>'+name+'</span><b class="'+cls+'">'+value+'</b></div>';
+}
+function profile(row){
+ const coin=row.cmc, bitcoin=data.moves?.BTC;
+ const relative=Number.isFinite(bitcoin)&&Number.isFinite(row.move)?row.move-bitcoin:null;
+ if(!coin)return '<section class="box"><p class="pad mut">CoinMarketCap · '+(row.cmcPending?'Looking up this coin…':'No reliable ticker and price match.')+'</p></section>';
+ const dilution=coin.cap>0&&coin.fdv>0?(coin.fdv/coin.cap).toFixed(2)+'×':'—';
+ const link='https://coinmarketcap.com/currencies/'+encodeURIComponent(coin.slug)+'/';
+ const stamp=Date.parse(coin.updated)/1000;
+ return '<section class="box"><div class="boxbar"><h2>CoinMarketCap · '+escape(coin.name)+'</h2><a class="acc" href="'+link+'" target="_blank" rel="noopener noreferrer">Coin profile ↗</a></div><div class="metrics">'+
+ metric('Market cap',usd(coin.cap))+metric('CMC rank',coin.rank?'#'+coin.rank:'—')+
+ metric('FDV / cap',dilution)+metric('Circulating / reported supply',Number.isFinite(coin.float_pct)?coin.float_pct.toFixed(1)+'%':'—')+
+ metric('CMC 24h volume',usd(coin.volume))+metric('CMC 7d move',pct(coin.week),color(coin.week))+
+ metric('Binance 24h vs BTC',relative===null?'—':(relative>0?'+':'')+relative.toFixed(1)+' pp',relative===null?'':color(relative))+
+ metric('CMC quote',Number.isFinite(stamp)?escape(time(stamp)):'—')+'</div></section>';
+}
+function renderMarket(query){
+ const global=cmc.market?.data||{}, mood=cmc.mood?.data||{};
+ const rows=(cmc.listings?.data||[]).filter(r=>capMatch(r.cap)&&[r.name,r.symbol].join(' ').toLowerCase().includes(query));
+ rows.sort((a,b)=>{
+  const first=a[marketSort],second=b[marketSort];
+  if(first==null)return second==null?0:1;
+  if(second==null)return -1;
+  return (first-second)*(marketAscending?1:-1);
+ });
+ const headings=[['rank','Rank'],[null,'Coin'],['cap','Market cap'],['move','24h'],['week','7d'],['volume','24h volume']];
+ const controls=headings.map(([k,label])=>'<th>'+(k?'<button data-sort="'+k+'">'+label+(k===marketSort?(marketAscending?' ↑':' ↓'):'')+'</button>':label)+'</th>').join('');
+ $('main').innerHTML='<section class="box"><div class="boxbar"><h2>Crypto market · CoinMarketCap</h2></div><div class="metrics">'+
+ metric('Total market cap',usd(global.cap))+metric('Global 24h volume',usd(global.volume))+
+ metric('BTC dominance',Number.isFinite(global.btc)?global.btc.toFixed(1)+'%':'—')+
+ metric('Fear & Greed',Number.isFinite(mood.value)?mood.value+'/100':'—')+'</div><p class="pad mut">Global '+escape(cmcTime('market'))+' · Fear & Greed '+escape(cmcTime('mood'))+'</p></section>'+
+ '<section class="box"><div class="boxbar"><h2>Market-cap listings</h2><span class="mut">'+rows.length+' matching · '+escape(cmcTime('listings'))+'</span></div>'+
+ '<div class="marketTable"><table><thead><tr>'+controls+'</tr></thead><tbody>'+rows.slice(0,marketLimit).map((r,i)=>
+ '<tr data-coin="'+i+'"><td class="m">'+(r.rank??'—')+'</td><td><button type="button"><b>'+escape(r.symbol)+'</b><small>'+escape(r.name)+'</small></button></td>'+
+ '<td class="m">'+usd(r.cap)+'</td><td class="m '+color(r.move)+'">'+pct(r.move)+'</td><td class="m '+color(r.week)+'">'+pct(r.week)+'</td><td class="m">'+usd(r.volume)+'</td></tr>').join('')+
+ '</tbody></table></div>'+(rows.length?'':'<p class="pad mut">No matching CoinMarketCap listings.</p>')+
+ (rows.length>marketLimit?'<div class="pad"><button class="hbtn" id="marketMore">Show 100 more</button></div>':'')+'</section>';
+ $('main').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
+  marketAscending=b.dataset.sort===marketSort?!marketAscending:b.dataset.sort==='rank';
+  marketSort=b.dataset.sort;render();
+ });
+ $('main').querySelectorAll('[data-coin]').forEach(b=>b.onclick=()=>{
+  const row=rows[b.dataset.coin];$('q').value=row.symbol;openTicker();
+ });
+ if($('marketMore'))$('marketMore').onclick=()=>{marketLimit+=100;render()};
+ $('evidence').innerHTML='<div class="cap">Market data</div><p class="pad mut">Click a coin to open its Binance chart and matching headlines. The cap filter also applies to the catalyst watchlist.</p><a class="report acc" href="https://coinmarketcap.com/" target="_blank" rel="noopener noreferrer">Browse CoinMarketCap ↗</a>';
+}
+function report(p){
+ return '<a class="report sel-text" href="'+escape(p.url)+'" target="_blank" rel="noopener noreferrer"><small>'+escape(p.author+' · '+time(p.posted))+'</small>'+escape(p.text.slice(0,380))+' ↗</a>';
+}
+function scenarios(r){
+ const bars=r.bars||data.charts?.[r.contract]||[], slice=bars.slice(-24);
+ if(slice.length<15)return '';
+ const high=Math.max(...slice.map(b=>b[2])),low=Math.min(...slice.map(b=>b[3]));
+ const range=slice.slice(-14).map((b,i)=>{const prev=slice[slice.length-15+i][4];return Math.max(b[2]-b[3],Math.abs(b[2]-prev),Math.abs(b[3]-prev))});
+ const atr=range.reduce((a,b)=>a+b,0)/range.length;
+ const up=Math.max(high,r.price),down=Math.min(low,r.price);
+ const relative=v=>pct(100*(v/r.price-1));
+ function lane(sign,level,label){
+  const target=n=>Math.max(0,level+sign*n*atr);
+  return '<div><h3 class="'+color(sign)+'">'+label+'</h3><p>Hourly close '+(sign>0?'above ':'below ')+'<b class="m">'+px(level)+'</b></p><p>Projected zone <b class="m">'+px(target(1))+' → '+px(target(2))+'</b><br><span class="mut">'+relative(target(1))+' to '+relative(target(2))+' from last price</span></p></div>';
+ }
+ const labels=r.bias==='Bearish'?['Bounce / reversal','Downside continuation']:r.bias==='Bullish'?['Upside continuation','Pullback / reversal']:['Upside breakout','Downside breakdown'];
+ return '<section class="box"><div class="boxbar"><h2>Price scenarios</h2><span class="mut m">14h ATR '+px(atr)+'</span></div><div class="scenarioGrid">'+lane(1,up,labels[0])+lane(-1,down,labels[1])+'</div><p class="pad mut">Triggers use the last 24 closed hourly bars and latest price. Zones extend 1–2 hourly ATR beyond the trigger. Conditional chart levels without estimated odds.</p></section>';
+}
+
+function openTicker(){
+ const input=$('q').value.trim();
+ const ticker=input.includes(':')?input.replace(/^[^:]+/,x=>x.toLowerCase()):
+  input.toUpperCase().replace(/^\$/,'').replace(/[ /-]/g,'');
+ if(!/^[A-Z0-9]{1,24}$/.test(ticker)&&!/^[a-z0-9-]{1,40}:[A-Za-z0-9]{20,100}$/.test(ticker))return;
+ const seed=data.posts.filter(p=>p.coins.includes(ticker)||p.coins.includes(ticker.replace(/USDT$/,'')));
+ lookup={id:String(++requestId)+':'+Date.now(),ticker,posts:seed.slice(0,40),waiting:true};
+ tape=false;marketView=false;
+ render();
+ const bridge=window.webkit?.messageHandlers?.tickerLookup;
+ if(!bridge){lookup.error='Open Keyframe.app to load live ticker charts.';lookup.waiting=false;render();return;}
+ bridge.postMessage({id:lookup.id,ticker,mode:'market'});
+}
+window.stillLookupResult=(id,mode,result)=>{
+ if(mode.startsWith('history')){
+  const item=[...historyCache.values()].find(v=>v.id===id);
+  if(item){Object.assign(item,result,{pending:false});if(activeChart&&item.key===historyKey(activeChart)&&$('chart'))draw(activeChart)}
+  return;
+ }
+ if(!lookup||lookup.id!==id)return;
+ if(mode==='market'){
+  Object.assign(lookup,result,{waiting:false});
+  lookup.searching=true;
+  const coin=result.coin||lookup.ticker.replace(/(USDT|USDC|USD)$/,'')||lookup.ticker;
+  if(/^[A-Z0-9]{1,24}$/.test(coin))window.webkit.messageHandlers.tickerLookup.postMessage({id,ticker:coin,mode:'news'});
+  else lookup.searching=false;
+  if(result.contract&&Number.isFinite(result.price)){
+   lookup.cmcPending=true;
+   window.webkit.messageHandlers.tickerLookup.postMessage({id,ticker:coin,mode:'cmc',contract:result.contract,price:String(result.price)});
+  }
+ }else if(mode==='cmc'){
+  lookup.cmc=result.cmc;lookup.cmcPending=false;
+ }else{
+  if(result.posts) lookup.posts=result.posts;
+  lookup.note=result.note||result.error;
+  lookup.searching=false;
+ }
+ render();
+};
+function renderTicker(){
+ const r=lookup;
+ if(!r.bars)focusChart(false);
+ const summary=r.waiting?'Loading chart and market data…':r.error?escape(r.error):escape((r.market_link?r.exchange:r.contract+' · '+r.exchange))+(r.market_link?' · <a class="acc" href="'+escape(r.market_link)+'" target="_blank" rel="noopener noreferrer">View pool ↗</a>':'');
+ $('main').innerHTML='<section class="box"><div class="boxbar"><h2>Ticker lookup</h2><button class="hbtn" id="backDesk">Back to monitor</button></div><div class="hero"><div><h1 class="m">'+escape(r.ticker)+'</h1><p>'+summary+'</p></div>'+(r.price?'<div class="score m">'+px(r.price)+'<small class="'+color(r.move)+'">'+pct(r.move)+' / 24h</small></div>':'')+'</div></section>'+
+ (r.bars?profile(r)+chartPanel()+scenarios(r):'');
+ $('backDesk').onclick=()=>{lookup=null;$('q').value='';render()};
+ $('evidence').innerHTML='<div class="cap">Ticker news · '+r.posts.length+'</div><p class="pad mut">'+escape(r.searching?'Searching X for this ticker…':r.note||'Matching collected news')+'</p>'+
+ (r.posts.map(report).join('')||'<p class="pad mut">No related reports found.</p>');
+ if(r.bars)bindChart(r);
+}
+const periods=[[24,'1D'],[72,'3D'],[168,'7D'],[720,'1M'],[2160,'3M'],[8760,'1Y'],[8761,'1W candles'],[43800,'5Y']];
+function chartPanel(){
+ return '<section class="box chartBox"><div class="boxbar"><h2>Price & volume</h2><div id="windows">'+periods.map(([n,label])=>'<button class="chip '+(hours===n?'on':'')+'" data-hours="'+n+'">'+label+'</button>').join('')+'</div></div><div id="chartTools" class="chartTools"></div><div id="chart"></div><div id="readout" class="m mut"></div><div id="modelLegend" class="chartNote"></div></section>';
+}
+function historyKey(row){return (row.exchange||'Binance perpetual')+' '+row.contract}
+function bindChart(row){
+ activeChart=row;
+ $('windows').querySelectorAll('button').forEach(b=>b.onclick=()=>{hours=Number(b.dataset.hours);render()});
+ draw(row);
+}
+function render(){
+ const query=$('q').value.trim().toLowerCase();
+ const rows=leads.filter(r=>(direction==='All'||direction===r.bias)&&capMatch(r.cmc?.cap)&&(marketView||key(r).toLowerCase().includes(query)));
+ active=rows.find(r=>key(r)===active)||rows[0];
+ const top=rows[0];
+ $('list').innerHTML=rows.map((r,i)=>'<button class="lead" data-i="'+i+'" aria-pressed="'+(active===r)+'"><strong class="m">'+escape(r.coin)+'</strong><b class="m '+color(r.move)+'">'+pct(r.move)+'</b><span>'+escape(r.event)+'</span><span class="mut m">'+r.score+'</span></button>').join('')||'<p class="pad mut">No setups match.</p>';
+ $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=key(rows[b.dataset.i]);lookup=null;tape=false;marketView=false;render()});
+ $('deskTab').classList.toggle('on',!tape&&!marketView);$('newsTab').classList.toggle('on',tape);$('marketTab').classList.toggle('on',marketView);
+ if(marketView){focusChart(false);renderMarket(query);return;}
+ if(lookup){renderTicker();return;}
+ if(tape){
+  focusChart(false);
+  const posts=data.posts.filter(p=>(direction==='All'||p.bias===direction)&&[p.text,p.author,...p.coins].join(' ').toLowerCase().includes(query));
+  $('main').innerHTML='<section class="box"><div class="boxbar"><h2>News tape</h2><span class="mut">'+posts.length+' posts</span></div>'+posts.slice(0,100).map(report).join('')+'</section>';
+  $('evidence').innerHTML=''; return;
+ }
+ if(!active){
+  focusChart(false);
+  $('main').innerHTML='<section class="box pad">No recent directional catalyst with a matching, liquid Binance perpetual.</section>';
+  $('evidence').innerHTML='';return;
+ }
+ const r=active;
+ active=key(r);
+ const metric=(name,value,cls='')=>'<div class="metric"><span>'+name+'</span><b class="'+cls+'">'+value+'</b></div>';
+ $('main').innerHTML='<section class="box"><div class="boxbar"><h2>'+(r===top?'Highest-ranked setup':'Selected setup')+'</h2><span class="m mut">'+escape(r.contract)+' · Binance perpetual</span></div>'+
+ '<div class="hero"><div><h1 class="m">'+escape(r.coin)+' <span class="'+(r.bias==='Bullish'?'up':'down')+'">'+label(r)+'</span></h1><p>'+escape(r.event+' · '+time(r.primary.posted))+'</p></div><div class="score m">'+r.score+'<small>Evidence score</small></div></div><div class="metrics">'+
+ metric('Last traded price',px(r.price))+metric('24h move',pct(r.move),color(r.move))+metric('Since pre-post close',pct(r.reaction),Number.isFinite(r.reaction)?color(r.reaction):'')+metric('24h turnover','$'+px(r.volume/1e6)+'M')+'</div>'+
+ (r.aligned>25?'<div class="amberline">Extended move · price already moved more than 25% in this direction.</div>':r.aligned<-5?'<div class="amberline">Price disagreement · the 24-hour move is against this report.</div>':'')+'</section>'+
+ profile(r)+chartPanel()+scenarios(r);
+ $('evidence').innerHTML='<div class="cap">Catalyst reports · '+r.authors+' account'+(r.authors===1?'':'s')+'</div>'+r.links.map(report).join('')+
+ '<div class="cap">Ranking breakdown</div><div class="pad m">'+Object.entries(r.points).map(([k,v])=>'<div class="parts"><span>'+escape(k)+'</span><span>'+v+'</span></div>').join('')+'</div><p class="pad mut">Keyword-based reports. Multiple accounts may repeat the same story. The score ranks evidence and market context.</p>';
+ bindChart(r);
+}
+function requestHistory(r){
+ const key=historyKey(r), bridge=window.webkit?.messageHandlers?.tickerLookup;
+ if(historyCache.has(key))return historyCache.get(key);
+ if(!bridge)return {error:'Longer history is available in Keyframe.app.'};
+ const item={pending:true,id:'history-'+(++historyId)+'-'+Date.now(),key};
+ historyCache.set(key,item);
+ const mode=key.startsWith('GeckoTerminal')?'historyDex':key.startsWith('Binance spot')?'historySpot':'historyPerp';
+ bridge.postMessage({id:item.id,ticker:r.contract,mode});
+ return item;
+}
+function weeks(bars){
+ const result=[];
+ for(const [t,o,h,l,c,v] of bars){
+  const monday=Math.floor((t+259200)/604800)*604800-259200;
+  const last=result.at(-1);
+  if(last?.[0]===monday){last[2]=Math.max(last[2],h);last[3]=Math.min(last[3],l);last[4]=c;last[5]+=v;}
+  else result.push([monday,o,h,l,c,v]);
+ }
+ return result;
+}
+function draw(r){
+ const box=$('chart');
+ if(!box)return;
+ const recent=r.bars||data.charts?.[r.contract]||[];
+ const recentStep=r.step||3600;
+ const daily=hours>168||recentStep===86400, key=historyKey(r);
+ const item=daily?requestHistory(r):historyCache.get(key);
+ if(daily&&!item?.bars?.length&&!(recentStep===86400&&recent.length&&hours<=168)){
+  $('chartTools').replaceChildren();
+  box.textContent=item?.pending?'Loading daily exchange history…':item?.error||'No daily history was returned for this symbol.';
+  box.classList.add('pad');
+  $('readout').textContent='';
+  $('modelLegend').textContent='';
+  if(item?.error){box.append(' ');const retry=document.createElement('button');retry.className='chip';retry.textContent='Retry';retry.onclick=()=>{historyCache.delete(key);draw(r)};box.append(retry)}
+  return;
+ }
+ box.classList.remove('pad');
+ const weekly=hours===8761;
+ const full=daily?(item?.bars?.length?item.bars:recent):recent;
+ const chartBars=weekly?weeks(full):full;
+ const newest=chartBars.at(-1)?.[0]??0;
+ const initial=newest-Math.min(hours===8761?8760:hours,43800)*3600;
+ const posts=r.posts||data.posts.filter(p=>p.coins?.includes(r.coin));
+ const coverage=(weekly?'Weekly candles':daily?'Daily candles':'Hourly candles')+(r.market_link?' · USD pool price':'');
+ StillChart.attach(box,$('chartTools'),$('readout'),$('modelLegend'),{
+  coin:r.coin,contract:r.contract,venue:r.exchange||'Binance perpetual',range:hours,step:weekly?604800:daily?86400:3600,
+  bars:chartBars,hourly:recentStep===3600?recent:[],daily:item?.bars,posts,event:r.primary?.posted,note:coverage,
+  initialStart:Math.max(chartBars[0]?.[0]??0,initial),loadingHistory:item?.pending,
+  moreHistory:daily||item?null:()=>requestHistory(r)
+ });
+}
+$('filters').onclick=e=>{const value=e.target.dataset.side;if(value){direction=value;$('filters').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target));render()}};
+$('capFilter').onchange=()=>{marketLimit=100;render()};
+$('q').oninput=()=>{marketLimit=100;render()};$('q').onkeydown=e=>{if(e.key==='Enter')openTicker()};$('openTicker').onclick=openTicker;
+$('deskTab').onclick=()=>{lookup=null;tape=false;marketView=false;render()};$('marketTab').onclick=()=>{lookup=null;tape=false;marketView=true;$('q').value='';render()};$('newsTab').onclick=()=>{lookup=null;tape=true;marketView=false;render()};
+function focusChart(on){
+ document.querySelector('.term').classList.toggle('chartOnly',on);
+ $('focusChart').setAttribute('aria-pressed',on);
+ $('focusChart').textContent=on?'Return to desk':'Chart only';
+ if(on)$('main').scrollTop=0;
+}
+$('focusChart').onclick=()=>{
+ if($('chart'))focusChart($('focusChart').getAttribute('aria-pressed')!=='true');
+};
+$('reload').onclick=()=>location.reload();
+window.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
+
+$('status').textContent=(Date.now()/1000-data.updated>900?'STALE · ':'')+'Checked '+time(data.updated)+' · '+Object.entries(data.status).map(([k,v])=>k+' '+(v.error? v.count+' read · '+v.error:v.count+' read')).join(' · ');
+render();setInterval(()=>{if(!lookup&&document.activeElement!==$('q'))location.reload()},300000);
+}
+</script></html>

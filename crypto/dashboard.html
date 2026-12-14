@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Swing · Research desk</title>
+<style>
+:root{color-scheme:dark;--bg:#101413;--panel:#171d1a;--line:#344139;--ink:#ecf3e9;--muted:#a1b0a5;--long:#b4e485;--short:#f7ac8d;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header,main{max-width:1460px;margin:auto;padding:0 clamp(18px,4vw,64px)}header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:35px}header strong{letter-spacing:-.04em;font-size:22px}header strong i{color:var(--long);font-style:normal}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--long);outline-offset:3px}nav{display:flex;gap:5px}button{background:transparent;border:0}nav button{padding:6px 13px;color:var(--muted);border-radius:5px}button[aria-pressed=true]{color:var(--ink);background:#303b33}main{padding-top:32px;padding-bottom:60px}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.6vw,64px);font-weight:580;line-height:1.12;letter-spacing:-.061em}h2{font-size:21px;letter-spacing:-.035em}h3{font-size:17px}.muted,small{color:var(--muted)}.mast{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:23px}.mast p{margin-top:8px}.stamp{font:12px/1.6 var(--mono);text-align:right;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:18px 0;margin:0 0 26px}.stat{padding:0 20px;border-left:1px solid var(--line)}.stat:first-child{padding-left:0;border:0}.stat span,.stat b{display:block}.stat span{font-size:13px;color:var(--muted)}.stat b{font:500 29px/1.4 var(--mono)}.long{color:var(--long)}.short{color:var(--short)}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:24px;align-items:start}.card{border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden}.pad{padding:21px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}select,input{border:1px solid var(--line);background:#101512;border-radius:5px;padding:7px 9px;font-size:13px}input{width:145px}table{width:100%;border-collapse:collapse}.scroll{overflow:auto;max-height:550px}th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);background:#1c231f;position:sticky;top:0}th,td{padding:11px 13px;white-space:nowrap;border-bottom:1px solid #2e3831}td{font:13px var(--mono)}td:first-child,th:first-child{padding-left:20px}td button{font:600 14px var(--mono);padding:0}.picked{background:#293329}.marketrow{cursor:pointer}.marketrow:hover{background:#252e27}.details-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.details-head h2{font-size:28px}.tag{font:12px var(--mono);color:var(--muted)}.details-head + p{margin:6px 0 14px}.chart{display:block;width:100%;height:145px}.axis{display:flex;justify-content:space-between;color:var(--muted);font:11px var(--mono)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:20px 0 0}.facts div{border-top:1px solid var(--line);padding-top:8px}.facts dt{color:var(--muted);font-size:12px}.facts dd{font:15px/1.8 var(--mono);margin:0}.note{font-size:13px;color:var(--muted);margin:14px 0 0}details{margin:15px 0 0;color:var(--muted);font-size:13px}summary{cursor:pointer}.weights{margin:9px 0}.weights div{display:flex;justify-content:space-between}.cases{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:21px}.case-body{padding:18px 20px}.case-body>p{font-size:13px}.case-alert{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}.case-alert time{font:11px var(--mono);color:var(--muted)}.case-alert p{margin-top:4px}.foot{margin:19px 0 0}.study{margin-top:22px}.study h2{margin-bottom:4px}[hidden]{display:none!important}
+@media(max-width:950px){.layout{grid-template-columns:1fr 1fr;gap:12px}th,td{padding:10px 8px}.scroll{max-height:460px}}
+@media(max-width:760px){header{min-height:60px;height:auto;gap:8px;flex-wrap:wrap;padding-block:8px}nav{gap:0}nav button{padding:6px 8px}.layout,.cases{grid-template-columns:1fr}.mast{display:block}.stamp{text-align:left;margin-top:10px}.stats{grid-template-columns:1fr 1fr;gap:12px}.stat:nth-child(3){padding:0;border:0}.stat b{font-size:23px}.stats{padding:12px 0}.toolbar{gap:5px}main{padding-top:23px}}
+</style>
+<header><strong>Crypto<i>Swing</i></strong><nav aria-label="Desk views" style="flex-wrap:wrap"><a href="news.html" style="color:var(--long);padding:6px">News</a><button id="scanTab" aria-pressed="true">Scanner</button><button id="testTab" aria-pressed="false">Backtests</button><button id="replayTab" aria-pressed="false">Replays</button></nav></header>
+<main>
+<section id="scanner">
+<div class="mast"><div><h1>Swing scanner</h1><p class="muted">Seven-day directional setups · Binance USDT perpetuals</p></div><div class="stamp" id="stamp"></div></div>
+<div id="scanBody"><div id="forwardBox"></div><div id="stats" class="stats"></div><div class="layout">
+<section class="card"><div class="pad"><h2>Ranked contracts</h2><div class="toolbar">
+<select id="poolSize" aria-label="Market cap pool"><option value="100">Top 100 pool</option><option value="50">Top 50 pool</option></select>
+<select id="stage" aria-label="Setup stage"><option>Fresh</option><option>Extended</option><option>Watching</option><option>All stages</option></select>
+<select id="side" aria-label="Direction"><option>Both sides</option><option>Long</option><option>Short</option></select>
+<select id="tail" aria-label="Prior weekly move in this direction"><option value="0">Any move history</option><option value="50">Prior 50% week</option><option value="80">Prior 80% week</option></select>
+<input id="search" aria-label="Find contract" placeholder="Find contract…"></div></div>
+<div class="scroll"><table><thead><tr><th>Contract</th><th>Side</th><th>Score</th><th>24h</th><th>Stage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card pad" id="detail" aria-label="Selected contract"></section></div><p id="coverage" class="note"></p></div>
+</section>
+<section id="replays" hidden><div class="mast"><div><h1>Signal replays</h1><p class="muted">A fresh alert at the four-hour close. A reference price at the next open. Seven days to measure the move.</p></div></div><div id="cases" class="cases"></div><div id="study"></div></section>
+<section id="backtests" hidden><div class="mast"><div><h1>Backtest returns</h1><p class="muted">Equal entry notional per trade · actual funding rates · simulated execution</p></div></div>
+<div class="toolbar"><select id="testPool" aria-label="Backtest market cap pool"><option value="100">Top 100 pool</option><option value="50">Top 50 pool</option></select>
+<select id="testPeriod" aria-label="Evaluation period"><option value="Test">2026 test</option><option value="Validation">2025 validation</option><option value="Training">2022–24 training</option><option value="All">2022–26 combined</option></select>
+<select id="testSide" aria-label="Grid direction"><option>Long</option><option>Short</option></select></div>
+<div id="returns"></div></section>
+</main>
+<script id="payload" type="application/json">null</script>
+<script>
+const embedded=JSON.parse(document.querySelector('#payload').textContent);
+if(!embedded)location.replace('output/index.html'+location.hash);
+const data=embedded||{};
+const $=id=>document.getElementById(id);
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function when(ms){return new Date(ms).toISOString().slice(0,16).replace('T',' ')+' UTC'}
+function pc(n){return (n>0?'+':'')+n.toFixed(1)+'%'}
+function price(n){return n.toLocaleString('en-US',{maximumSignificantDigits:6})}
+function asset(symbol){return symbol.replace(/USDT$/,'')}
+let chosen;
+const views={scanner:'scanTab',backtests:'testTab',replays:'replayTab'};
+function route(){
+ const view=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'scanner';
+ for(const [id,btn] of Object.entries(views)){$(id).hidden=id!==view;$(btn).setAttribute('aria-pressed',String(id===view))}
+ if(view==='scanner')draw();
+}
+for(const [view,btn] of Object.entries(views))$(btn).onclick=()=>{location.hash=view;route()};
+window.addEventListener('hashchange',route);
+function draw(){
+ const canvas=$('priceChart');if(!canvas||!chosen||!canvas.clientWidth)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1;canvas.width=w*d;canvas.height=h*d;
+ const ctx=canvas.getContext('2d');ctx.scale(d,d);
+ const points=chosen.chart,values=points.map(p=>p[1]),lo=Math.min(...values),hi=Math.max(...values);
+ const first=points[0][0],last=points[points.length-1][0];
+ const x=t=>2+(w-4)*(t-first)/(last-first||1),y=v=>h-8-(h-16)*(v-lo)/(hi-lo||1);
+ ctx.strokeStyle='#334039';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,i*h/4);ctx.lineTo(w,i*h/4);ctx.stroke()}
+ ctx.beginPath();points.forEach(([t,v],i)=>{if(i===0||t-points[i-1][0]>14400000)ctx.moveTo(x(t),y(v));else ctx.lineTo(x(t),y(v))});
+ ctx.strokeStyle=chosen.side==='Long'?'#b4e485':'#f7ac8d';ctx.lineWidth=2.5;ctx.stroke();
+}
+function facts(pairs){return '<dl class="facts">'+pairs.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'}
+function renderDetail(){
+ const s=chosen;if(!s){$('detail').innerHTML='<h2>Contract detail</h2><p class="note">Select a contract from the filtered ranking.</p>';return}
+ const side=s.side.toLowerCase(),edge=s.side==='Long'?'high':'low';
+ $('detail').innerHTML='<div class="details-head"><h2>'+esc(asset(s.symbol))+'</h2><span class="tag">'+s.stage+' · <span class="'+side+'">'+s.side+'</span></span></div><p class="muted">'+price(s.close)+' USDT at the signal close</p><canvas id="priceChart" class="chart" role="img" aria-label="Four-hour closing price history"></canvas><div class="axis"><span>'+when(s.chart[0][0]).slice(5,16)+'</span><span>4h closes · UTC</span><span>'+when(s.chart.at(-1)[0]).slice(5,16)+'</span></div>'+
+ facts([['24h price move',pc(s.day)],['24h vs BTC',(s.relative>0?'+':'')+s.relative.toFixed(1)+' pp'],['4h relative volume',s.volume.toFixed(2)+'×'],['8h taker buys',(100*s.buy_share).toFixed(1)+'%'],['24h turnover','$'+(s.turnover/1e6).toFixed(1)+'M'],['Prior 48h '+edge,price(s.side==='Long'?s.upper:s.lower)]])+
+ '<p class="note">'+(s.tails?.weeks?'Over '+s.tails.weeks+' prior complete weeks, '+s.tails.hit50+' touched 50% in this direction and '+s.tails.hit80+' touched 80%. Largest move from a weekly open: '+s.tails.best.toFixed(1)+'%.':'Prior weekly move history is unavailable for this contract.')+'</p>'+
+ '<details><summary>Score breakdown · '+s.score+'/100</summary><div class="weights">'+Object.entries(s.parts).map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+v+'</b></div>').join('')+'</div></details>';
+ const plan=data.performance?.picks.find(p=>p.pool===Number($('poolSize').value)&&p.side===s.side);
+ if(plan){const note=document.createElement('p');note.className='note';note.textContent='Research rule for this pool: '+plan.entry+' · '+plan.days+'-day hold. See Backtests for its 2026 results.';$('detail').append(note)}
+ draw();
+}
+function renderRows(){
+ const cap=Number($('poolSize').value);
+ const book=data.scan.forward;
+ if(book){
+  const pending=book.pending.filter(r=>r.pool===cap),active=book.active.filter(r=>r.pool===cap);
+  const rows=[...pending.map(e=>[asset(e.symbol),e.side,'Waiting for '+e.entry.toLowerCase(),when(e.first_seen||book.since),e.days+' days']),...active.map(e=>[asset(e.symbol),e.side,'Confirmed',when(e.observed),'Until '+when(e.exit_due)])];
+  $('forwardBox').innerHTML='<section class="card" style="margin-bottom:18px"><div class="pad"><h2>Forward alerts</h2><p class="muted">'+(rows.length?'Observed setups for the tested rules.':'No pending or active alerts in this pool.')+'</p></div>'+(rows.length?returnsTable(['Contract','Side','State','Observed (UTC)','Hold'],rows):'')+'</section>';
+ }
+ const poolRows=data.scan.rows.filter(s=>(s.rank||100)<=cap);
+ $('stats').innerHTML=[['Eligible contracts',poolRows.length,''],['Fresh longs',poolRows.filter(s=>s.stage==='Fresh'&&s.side==='Long').length,'long'],['Fresh shorts',poolRows.filter(s=>s.stage==='Fresh'&&s.side==='Short').length,'short'],['Extended setups',poolRows.filter(s=>s.stage==='Extended').length,'']].map(([k,v,c])=>'<div class="stat"><span>'+k+'</span><b class="'+c+'">'+v+'</b></div>').join('');
+ const search=$('search').value.trim().toUpperCase(),tail=$('tail').value;
+ const filtered=data.scan.rows.filter(s=>($('stage').value==='All stages'||s.stage===$('stage').value)&&($('side').value==='Both sides'||s.side===$('side').value)&&(tail==='0'||s.tails?.['hit'+tail]>0)&&s.symbol.includes(search)&&(s.rank||100)<=Number($('poolSize').value));
+ if(!filtered.some(s=>s===chosen))chosen=filtered[0];
+ $('rows').innerHTML=filtered.map((s,i)=>'<tr class="marketrow '+(s===chosen?'picked':'')+'" data-i="'+i+'"><td><button aria-label="Inspect '+esc(s.symbol)+'">'+esc(asset(s.symbol))+'</button></td><td class="'+s.side.toLowerCase()+'">'+s.side+'</td><td>'+s.score+'</td><td>'+pc(s.day)+'</td><td>'+s.stage+'</td></tr>').join('')||'<tr><td colspan="5">No matching setups at this close.</td></tr>';
+ $('rows').onclick=evt=>{const tr=evt.target.closest('[data-i]');if(!tr)return;chosen=filtered[Number(tr.dataset.i)];$('rows').querySelector('.picked')?.classList.remove('picked');tr.classList.add('picked');renderDetail()};renderDetail();
+}
+if(data.scan){
+ const s=data.scan;
+ $('stamp').innerHTML='Candle close · '+when(s.as_of)+'<br>Scanned · '+when(s.observed)+(Date.now()-s.as_of>=14400000?'<br>Historical snapshot':'');
+ $('coverage').textContent=s.contracts+' top-100 altcoin perpetuals checked (rank snapshot '+(s.rank_date||'unavailable')+') · '+s.excluded+' below liquidity or history requirements · '+Object.keys(s.errors).length+' unavailable. Fresh setups score at least 65/100. Extended setups have already moved at least 25% in 24h or 40% in 72h in the signal direction.';
+ for(const id of ['stage','side','tail','search','poolSize'])$(id).addEventListener('input',renderRows);renderRows();window.addEventListener('resize',draw);
+}else{$('scanBody').textContent='Run python3 swing.py scan to populate this view.'}
+function rate(events,side,level){const complete=events.filter(e=>e.side===side&&e.complete);return complete.filter(e=>e.best>=level).length+' / '+complete.length}
+function caseCard(r){
+ const alerts=r.alerts.map(e=>'<div class="case-alert"><time>'+when(e.time)+'</time><h3 class="'+e.side.toLowerCase()+'">'+e.side+' · '+e.score+'/100</h3><p>'+(e.bars?'Best move '+pc(e.best)+' · adverse '+e.adverse.toFixed(1)+'%<br>At '+(e.complete?'day seven':'last close')+' '+pc(e.end):'Awaiting entry candle')+'</p>'+(!e.complete?'<small>Partial horizon · '+e.bars+'/42 bars</small>':'')+'</div>').join('');
+ return '<article class="card case-body"><h2>'+esc(asset(r.symbols[0]))+'</h2><p class="muted">'+r.start+' through '+r.last+' UTC</p>'+ (alerts||'<p>No fresh alerts in this window.</p>')+'<p class="note">Weekly short baseline touched 50% in '+rate(r.controls,'Short',50)+' completed windows.</p></article>'
+}
+$('cases').innerHTML=(data.examples||[]).map(caseCard).join('')||'<p class="muted">Run python3 swing.py examples to load the case windows.</p>';
+if(data.replay){
+ const r=data.replay;
+ $('study').innerHTML='<section class="card study"><div class="pad"><h2>Comparison sample</h2><p class="muted">'+esc(r.symbols.length)+' contracts · '+r.start+' through '+r.last+' UTC</p></div><div class="scroll"><table><thead><tr><th>Side</th><th>Sample</th><th>Touched 50%</th><th>Touched 80%</th></tr></thead><tbody>'+['Long','Short'].map(side=>['alerts','controls'].map(g=>'<tr><td>'+side+'</td><td>'+(g==='alerts'?'Fresh alerts':'Weekly baseline')+'</td><td>'+rate(r[g],side,50)+'</td><td>'+rate(r[g],side,80)+'</td></tr>').join('')).join('')+'</tbody></table></div><p class="pad muted">Counts use complete seven-day windows. The weekly baseline starts at the first eligible close and repeats at least seven days later. Both samples use the next candle open.</p></section>';
+}
+function returnsTable(headers,rows){
+ return '<div class="scroll"><table><thead><tr>'+headers.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function pctText(n){return n==null?'—':(n>0?'+':'')+n.toFixed(2)+'%'}
+function renderPerformance(){
+ const report=data.performance;
+ if(!report){$('returns').innerHTML='<p class="note">Backtest results will appear here after the first completed run.</p>';return}
+ const cap=Number($('testPool').value),period=$('testPeriod').value,side=$('testSide').value;
+ const selected=report.picks.filter(r=>r.pool===cap);
+ function metrics(row){const s=row[period];return [s.n.toLocaleString(),pctText(s.avg),pctText(s.median),s.win==null?'—':s.win.toFixed(1)+'%',pctText(s.worst),s.hit50??'—']}
+ const grid=report.board.filter(r=>r.pool===cap&&r.side===side&&r.entry!=='Weekly baseline').sort((a,b)=>(b[period].avg??-Infinity)-(a[period].avg??-Infinity));
+ let rows=[];
+ for(const p of selected){
+  const pool=report.board.filter(r=>r.pool===cap&&r.side===p.side);
+  const original=pool.find(r=>r.entry==='Next open'&&r.days===7);
+  const base=pool.find(r=>r.entry==='Weekly baseline'&&r.days===p.days);
+  for(const [label,r] of [['Selected',p],['Original',original],['Weekly baseline',base]])
+   rows.push([p.side,label,r.entry+' · '+r.days+'d',...metrics(r)]);
+ }
+ $('returns').innerHTML='<section class="card study"><div class="pad"><h2>Selected rules and benchmarks</h2><p class="muted">Average and median net return per completed trade.</p></div>'+returnsTable(['Side','Rule','Entry / hold','Trades','Mean','Median','Win rate','Worst','Exits ≥50%'],rows)+'</section>'+
+ '<section class="card study"><div class="pad"><h2>'+side+' entry and hold comparison</h2></div>'+returnsTable(['Entry','Hold','Trades','Mean','Median','Win rate','Worst','Exits ≥50%'],grid.map(r=>[r.entry,r.days+' days',...metrics(r)]))+'</section>'+
+ '<p class="note">Selection used the three highest training means per side and pool, then selected the highest 2025 validation mean among them. The 2026 test used those fixed choices. Each fill includes 5 bps in fees and 3 bps of slippage per side. Positions can overlap across contracts. Returns are per trade and assume sufficient collateral to hold through adverse moves. Short losses can exceed the initial trade notional. Liquidation and capital limits are outside this simulation.</p>'+
+ '<details><summary>Entry rules and data coverage</summary><p>Next open enters after the signal closes. Continuation requires the following four-hour bar to close further in the signal direction. Pullback waits up to three bars for a 1–4% adverse close. Both delayed rules enter at the following open. The weekly baseline enters the corresponding side on the first eligible close, then waits at least seven days or the chosen hold if longer.</p><p>Monthly membership uses the preceding Sunday market-cap snapshot. BTC is the benchmark. Stablecoins and coins without a matching perpetual are excluded. The last 14 days and 12 hours of each period are reserved for exits. Market data ends '+esc(report.through)+'.</p></details>';
+}
+for(const id of ['testPool','testPeriod','testSide'])$(id).onchange=renderPerformance;
+renderPerformance();route();
+if(data.scan){
+ const next=data.scan.as_of+14400000+180000;
+ const delay=Math.max(120000,next-Date.now());
+ setTimeout(()=>location.reload(),delay);
+}
+</script>
+</html>

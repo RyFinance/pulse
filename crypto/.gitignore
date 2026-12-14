@@ -1,0 +1,8 @@
+__pycache__/
+output/
+.ruff_cache/
+.venv/
+.env
+.DS_Store
+x_session.json
+*.app/
