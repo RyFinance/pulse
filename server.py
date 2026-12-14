@@ -18,6 +18,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import desk
+import discovery
 import subprocess
 import ranker
 import watchlist
@@ -102,6 +103,18 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html", "/equities", "/crypto", "/swing"):
             self._send(200, desk.page(path).encode(), "text/html; charset=utf-8")
+        elif path == "/api/discovery":
+            try:
+                stocks = json.loads(ranker.OUT.read_text()) if ranker.OUT.exists() else {}
+                rows = discovery.discover(stocks, desk.read("news", {}), desk.read("scan", {}))
+                self._send(200, desk.payload(rows).encode())
+            except (OSError, KeyError, ValueError, TypeError):
+                self._send(503, b'{"error":"Snapshot unavailable"}')
+        elif path == "/theme.css":
+            css = (desk.CRYPTO / "still-tenor.css").read_bytes()
+            self._send(200, css, "text/css")
+        elif path == "/panels.css":
+            self._send(200, (desk.ROOT / "panels.css").read_bytes(), "text/css")
         elif path == "/api/highlights":
             self._send(200, json.dumps(desk.highlights()).encode())
         elif path == "/api/desk":

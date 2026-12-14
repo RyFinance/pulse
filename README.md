@@ -21,7 +21,7 @@ Use Python 3.11 or newer with the dependencies below. Run `python server.py` and
 - **Catalysts** opens the crypto monitor, market profiles and news tape. Choose **Refresh feed** to collect a snapshot. The symbol box can open a chart before the first collection.
 - **Swings** opens perpetual setups and historical studies. Choose **Run scan** for fresh setups. See [research commands](crypto/README.md#research-scanner) for backtests and replays, run from the crypto directory.
 
-The top search distinguishes stock and crypto symbols. Select a ranked name in the shared strip to open its details. Scores retain each engine’s own scale. Stock refresh runs on the Pulse schedule. Crypto collection and scans start on request. Both use the local Pulse scraper for optional X access, with no second login required.
+The top search distinguishes stock and crypto symbols. Discover combines completed stock rankings, crypto swing scans and catalyst leads. Filter by market or signal, pin symbols locally and select a row to inspect evidence and open its research view. Peer percentile compares scored candidates within each market and averages tied ranks. A single scored candidate has no percentile. A coin with both sources keeps its swing score and shows catalyst evidence alongside it. Check snapshot age before relying on a result. Scores retain each engine’s own scale. Stock refresh runs on the Pulse schedule. Crypto collection and scans start on request. Both use the local Pulse scraper for optional X access, with no second login required.
 
 Run `python -m unittest test_desk` and `python -m unittest discover -s crypto` to check the integration and research engines.
 

@@ -24,6 +24,13 @@ def payload(obj):
 
 
 def page(route):
+    html = template(route)
+    if route in ("/equities","/swing","/crypto"):
+        html=html.replace("</style>",'</style><link rel="stylesheet" href="/panels.css">',1)
+    return html
+
+
+def template(route):
     if route == "/equities":
         return (ROOT / "dashboard.html").read_text()
     if route == "/crypto":

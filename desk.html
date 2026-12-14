@@ -1,74 +1,130 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pulse · Markets</title>
+<title>Pulse · Discovery</title>
+<link rel="stylesheet" href="/theme.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#18181a;color:#dbdce1;font:13px -apple-system,system-ui;height:100dvh;display:flex;flex-direction:column}
-header{background:#131315;border-bottom:1px solid #37373a;display:flex;align-items:center;gap:6px;padding:6px 14px;flex-wrap:wrap}
-b{letter-spacing:2px;padding-right:12px}a,button,input,select{font:inherit;background:none;color:#aaaeb9;border:0;padding:7px 9px;text-decoration:none;cursor:pointer}
-input{width:150px;color:white;cursor:text}form{margin-left:auto;background:#202024;border:1px solid #36363b}
-a[aria-current=true],button:hover,a:hover{background:#292e3c;color:#abc6ff}
-iframe{flex:1;border:0;width:100%;min-height:0}small{color:#abb5c9}nav{display:flex}
-#leaders{display:flex;overflow-x:auto;background:#1c1c20;border-bottom:1px solid #333339}
-#leaders button{font:11px Menlo,monospace;white-space:nowrap;border-right:1px solid #36363a;color:#b4cfff}
-#leaders button[data-market=crypto]{color:#92dfca}
-#leaders:empty{display:none}
+:root{color-scheme:dark;--mut:#9a9aa4}
+body{display:flex;flex-direction:column;height:100dvh}
+[hidden]{display:none!important}
+.hdr{flex:none;align-items:stretch;flex-wrap:wrap}
+.brand{width:194px;cursor:default}.tabs{flex:auto}
+.hdr-r{gap:6px}input,select{background:var(--panel-2);border:1px solid var(--line-2);border-radius:4px;font:11px var(--mono);padding:6px 8px}
+input{width:160px}iframe{flex:1;border:0;min-height:0;width:100%}
+#home{display:grid;grid-template-columns:194px minmax(0,1fr) 302px;flex:1;min-height:0}
+aside{background:var(--panel);overflow:auto;border-right:1px solid var(--line)}
+#detail{border-left:1px solid var(--line);padding:15px}
+section{display:flex;min-width:0;min-height:0;flex-direction:column}
+.cap{padding:14px 13px 7px;color:var(--mut);font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase}
+#filters button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;color:var(--tx-2)}
+#filters button:hover,tr:hover{background:var(--panel-2)}
+#filters button.on,tr.on{background:var(--sel);box-shadow:inset 2px 0 var(--acc);color:var(--tx)}
+#filters small{font:11px var(--mono);color:var(--mut)}
+.bar{flex:none;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#list{overflow:auto;flex:1}
+table{width:100%;border-collapse:separate;border-spacing:0;font:12px var(--mono);white-space:nowrap}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--panel);font:500 11px var(--sans);color:var(--mut)}
+td:nth-child(-n+3),th:nth-child(-n+3),td:nth-child(6),th:nth-child(6){text-align:left}
+td:nth-child(3){font:12px var(--sans);max-width:15vw;text-overflow:ellipsis;overflow:hidden;color:var(--tx-2)}
+tbody tr{cursor:pointer}
+meter{height:7px;width:48px;accent-color:var(--acc);margin-right:7px}
+meter::-webkit-meter-optimum-value{background:var(--acc)}
+h1{font:600 26px var(--mono);margin:5px 0}p{margin:7px 0;color:var(--tx-2);line-height:1.55}
+#detail .cap{padding:15px 0 3px;border-top:1px solid var(--line);margin-top:14px}
+#detail button{margin:8px 6px 0 0}#detail .primary{background:var(--acc-bg);color:#a2c3ff;border-color:#38527d}
+footer{border-top:1px solid var(--line);padding:6px 12px;font:11px var(--mono);color:var(--mut)}
+@media(max-width:1100px){#home{grid-template-columns:155px minmax(0,1fr) 244px}.brand{width:155px}.hdr-r{padding:5px}.optional{display:none}}
+@media(max-width:800px){#home{grid-template-columns:1fr;grid-template-rows:auto minmax(190px,1fr) minmax(120px,35%)}#filters{display:flex;white-space:nowrap;overflow:auto}#filters .cap,.brand span{display:none}#filters button{gap:6px}#detail{border-top:1px solid var(--line)}.brand{width:auto;padding:6px}.tabs .tab{font-size:10px;padding:0 6px}.hdr-r{flex-wrap:wrap}.hdr-r input{width:130px}td,th{padding:8px}td:nth-child(3),th:nth-child(3){display:none}}
+@media(max-width:520px){td,th{padding:7px 4px}tr>:nth-child(6){display:none}}
 </style>
-<header><b>PULSE</b><nav><a href="#equities">Stocks</a><a href="#crypto">Catalysts</a><a href="#swing">Swings</a></nav>
-<button id="update" hidden>Refresh</button><small id="status" role="status"></small>
-<form><select aria-label="Asset class"><option value="equities">Stock</option><option value="crypto">Crypto</option></select><input aria-label="Open symbol" placeholder="Ticker or contract" required maxlength="150"><button>Open ↵</button></form></header><div id="leaders" aria-label="Stock rankings and crypto catalysts"></div>
+<header class="hdr"><div class="brand"><b>PULSE</b><span>Market research</span></div>
+<nav class="tabs"><a class="tab" href="#discover">Discover</a><a class="tab" href="#equities">Stocks</a><a class="tab" href="#crypto">Catalysts</a><a class="tab" href="#swing">Swings</a></nav>
+<form class="hdr-r"><select aria-label="Asset class"><option value="equities">Stock</option><option value="crypto">Crypto</option></select><input aria-label="Open symbol" placeholder="Ticker or contract" required maxlength="150"><button class="hbtn">Open ↵</button><button type="button" class="hbtn" id="update" hidden>Refresh</button><small id="status" role="status"></small></form></header>
+<div id="home">
+<aside id="filters"></aside>
+<section><div class="bar"><input id="query" placeholder="Filter universe" aria-label="Filter universe"><select id="order" aria-label="Order"><option value="percentile">Peer rank</option><option value="move">Top gainers</option><option value="loss">Top declines</option><option value="stamp">Latest snapshot</option></select><label><input type="checkbox" style="width:auto" id="fresh"> Fresh data only</label><button class="hbtn" id="sync">Reload</button><span class="mut" id="count"></span></div>
+<div id="list"><table><thead><tr><th>Symbol</th><th>Market</th><th>Instrument</th><th>Price USD</th><th>Change</th><th>Signal</th><th>Peer pct.</th><th class="optional">Age</th></tr></thead><tbody></tbody></table><p id="empty">Reading snapshots…</p></div>
+<footer>Ranked within each asset class · stocks 1 session · crypto 24h</footer></section>
+<aside id="detail"></aside></div>
 <script>
-const urls=['equities','crypto','swing'], frames={}, statusLine=document.querySelector('small'),
- update=document.querySelector('#update'), type=document.querySelector('select'), field=document.querySelector('input');
-let current, jobs={};
-function route(){
- const key=location.hash.slice(1);
- current=urls.includes(key)?key:'equities';
- type.value=current==='equities'?'equities':'crypto';
- document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+current)));
- if(!frames[current]){
-  const f=document.createElement('iframe'); f.src='/'+current; f.title=current; frames[current]=f;document.body.append(f);
- }
- for(const [k,f] of Object.entries(frames))f.hidden=k!==current;
- display();
+const el=id=>document.getElementById(id),frames={},urls=['discover','equities','crypto','swing'],type=document.querySelector('select'),field=document.querySelector('form input'),update=el('update'),statusLine=el('status')
+let current,jobs={},rows=[],filter='All markets',selection='',pins=new Set(JSON.parse(localStorage.getItem('pulse.pins')||'[]'))
+const key=r=>r.market+':'+r.symbol
+const esc=v=>String(v??'—').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
+const age=t=>t?Math.max(0,(Date.now()/1000-t)/60):Infinity
+const stale=r=>age(r.stamp)>(r.market==='Stock'?120:r.contract?300:30)
+const elapsed=t=>!t?'—':age(t)<60?Math.floor(age(t))+'m':Math.floor(age(t)/60)+'h'
+const price=v=>v==null?'—':v.toLocaleString('en-US',{maximumSignificantDigits:7})
+const tags=['All markets','Stocks','Crypto','Pinned','Diamond','New','Rising','Catalyst','Swing','Aligned','Conflict']
+function match(r,k){return k==='All markets'||k==='Stocks'&&r.market==='Stock'||k===r.market||k==='Pinned'&&pins.has(key(r))||r.tags.includes(k)}
+function draw(){
+ el('filters').innerHTML=tags.map((t,i)=>([0,4,8].includes(i)?'<div class="cap">'+({0:'Universe',4:'Discovery',8:'Crypto setups'})[i]+'</div>':'')+'<button class="'+(filter===t?'on':'')+'">'+t+'<small>'+rows.filter(r=>match(r,t)).length+'</small></button>').join('')
+ el('filters').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{filter=tags[i];reset()})
+ const q=el('query').value.trim().toLowerCase(),sort=el('order').value
+ const value=r=>sort==='loss'?(r.move==null?-Infinity:-r.move):r[sort]??-Infinity
+ const list=rows.filter(r=>match(r,filter)&&(!el('fresh').checked||!stale(r))&&[r.symbol,r.name,r.group,r.signal,...r.tags,...r.reasons].join(' ').toLowerCase().includes(q)).sort((a,b)=>value(b)-value(a)||a.symbol.localeCompare(b.symbol))
+ const active=list.find(r=>key(r)===selection)||list[0]
+ selection=active?key(active):''
+ el('count').textContent=list.length+' instruments'
+ el('empty').textContent=list.length?'':rows.length?'No matches. Change the filters.':'No snapshots yet. Start a stock run or refresh Catalysts and Swings.'
+ const body=document.querySelector('tbody')
+ body.innerHTML=list.map(r=>`<tr class="${active===r?'on':''}"><td><button>${pins.has(key(r))?'★ ':''}<b>${esc(r.symbol)}</b></button></td><td class="${r.market==='Stock'?'mut':'acc'}">${r.market}</td><td>${esc(r.name)}</td><td>${price(r.price)}</td><td class="${r.move>0?'up':r.move<0?'down':''}">${r.move==null?'—':(r.move>0?'+':'')+r.move.toFixed(2)+'%'}</td><td>${esc(r.signal)}</td><td>${r.percentile==null?'—':'<meter min="0" max="100" value="'+r.percentile+'"></meter>'+r.percentile.toFixed(1)}</td><td class="optional ${stale(r)?'amb':'mut'}">${elapsed(r.stamp)}</td></tr>`).join('')
+ Array.from(body.rows).forEach((tr,i)=>{tr.onclick=()=>{selection=key(list[i]);body.querySelector('.on')?.classList.remove('on');tr.classList.add('on');details(list[i])};tr.ondblclick=()=>openRow(list[i])})
+ details(active)
+}
+function details(r){
+ const box=el('detail')
+ if(!r){box.textContent='Select an instrument';return}
+ box.innerHTML=`<div class="mut">${esc(r.market)} / ${esc(r.group)}</div><h1>${esc(r.symbol)}</h1><p>${esc(r.name)}</p><button class="hbtn primary" id="openRow">${r.market==='Stock'?'Company':'Chart'} ↗</button>${r.contract?'<button class="hbtn" id="setup">Setup</button>':''}<button class="hbtn" id="pin">${pins.has(key(r))?'Unpin':'Pin'}</button>
+ <div class="cap">Evidence</div><p class="m">${esc(r.signal)} · ${esc(r.score)} / 100</p><p class="acc">${r.tags.map(esc).join(' · ')}</p>
+ ${r.reasons.map(t=>'<p>'+esc(t)+'</p>').join('')}
+ ${r.risks.length?'<div class="cap">Cautions</div>'+r.risks.map(t=>'<p class="amb">'+esc(t)+'</p>').join(''):''}
+ <div class="cap">Snapshot</div><p class="${stale(r)?'amb':'mut'}">${stale(r)?'Stale · ':''}${r.stamp?new Date(r.stamp*1000).toLocaleString():'Unavailable'}</p>
+ ${r.eventTime?'<p>Event · '+elapsed(r.eventTime)+' ago</p>':''}
+ <p class="mut">Peer percentile compares the original score with other ${r.market.toLowerCase()} scores. Swing scores take priority over catalyst scores for overlapping coins. Direction is separate from rank.</p>`
+ el('pin').onclick=()=>{pins.has(key(r))?pins.delete(key(r)):pins.add(key(r));localStorage.setItem('pulse.pins',JSON.stringify([...pins]));draw()}
+ el('openRow').onclick=()=>openRow(r)
+ if(r.contract)el('setup').onclick=()=>show('swing',r.contract)
+}
+function reset(){selection='';el('list').scrollTop=0;draw()}
+for(const id of ['query','order','fresh'])el(id).oninput=reset
+async function reload(){
+ try{const res=await fetch('/api/discovery');if(!res.ok)throw Error();rows=await res.json();draw();el('sync').textContent='Reload'}
+ catch{el('sync').textContent='Retry';el('count').textContent='Snapshot unavailable'}
+}
+el('sync').onclick=reload
+function openRow(r){show(r.market==='Stock'?'equities':'crypto',r.symbol)}
+function show(k,t){location.hash=k;route(t)}
+function route(t){
+ current=urls.includes(location.hash.slice(1))?location.hash.slice(1):'discover'
+ type.value=['crypto','swing'].includes(current)?'crypto':'equities'
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+current))
+ el('home').hidden=current!=='discover'
+ if(current!=='discover'){
+  if(!frames[current]){const f=document.createElement('iframe');f.title=current;frames[current]=f;document.body.append(f)}
+  if(t||!frames[current].hasAttribute('src'))frames[current].src='/'+current+(t?'?symbol='+encodeURIComponent(t):'')
+ }else reload()
+ for(const [k,f] of Object.entries(frames))f.hidden=k!==current
+ display()
 }
 function display(){
- const state=jobs[current];
- update.hidden=current==='equities'; update.disabled=state==='running';
- update.textContent=current==='swing'?'Run scan':'Refresh feed';
- statusLine.textContent=update.hidden?'':state==='running'?'Collecting…':state==='failed'?'Refresh failed · retry':state==='idle'?'Refresh to collect latest data':'';
+ const state=jobs[current]
+ update.hidden=!['crypto','swing'].includes(current);update.disabled=state==='running'
+ update.textContent=current==='swing'?'Run scan':'Refresh feed'
+ statusLine.textContent=state==='running'?'Collecting…':state==='failed'?'Refresh failed':''
 }
 async function poll(){
- try{
- const next=await (await fetch('/api/desk')).json();
- for(const k of Object.keys(next))if(jobs[k]==='running'&&next[k]==='ready'&&frames[k]){frames[k].contentWindow.location.reload();leaders()}
- jobs=next;display()
- }catch{statusLine.textContent='Service unavailable'}
+ try{const next=await (await fetch('/api/desk')).json()
+ for(const k of Object.keys(next))if(jobs[k]==='running'&&next[k]==='ready'){frames[k]?.contentWindow.location.reload();reload()}
+ jobs=next;display()}catch{statusLine.textContent='Offline'}
 }
-update.onclick=async()=>{
- const key=current;
- jobs[key]='running';display();
- try{const r=await fetch('/api/desk/'+key,{method:'POST',headers:{'X-Pulse':'desk'}});if(!r.ok)throw Error();await poll()}
- catch{jobs[key]='failed';display()}
-};
-async function leaders(){
- try{
-  const rows=await (await fetch('/api/highlights')).json()
-  document.querySelector('#leaders').replaceChildren(...rows.map(r=>{
-   const button=document.createElement('button')
-   button.dataset.market=r.market
-   button.textContent=[r.market==='crypto'?'CRYPTO':'US',r.symbol,r.detail,r.score].filter(v=>v!=null).join('  ')
-   button.onclick=()=>{type.value=r.market;field.value=r.symbol;document.querySelector('form').requestSubmit()}
-   return button
-  }))
- }catch{document.querySelector('#leaders').replaceChildren()}
-}
-leaders();setInterval(leaders,60000)
+update.onclick=async()=>{const k=current;jobs[k]='running';display()
+ try{const res=await fetch('/api/desk/'+k,{method:'POST',headers:{'X-Pulse':'desk'}});if(!res.ok)throw Error();await poll()}catch{jobs[k]='failed';display()}}
 document.querySelector('form').onsubmit=e=>{
- e.preventDefault();
- const k=type.value, text=field.value.trim(), t=text.includes(':')?text:text.toUpperCase();
+ e.preventDefault();const k=type.value,text=field.value.trim(),t=text.includes(':')?text:text.toUpperCase()
  if(!(k==='equities'?/^[A-Z0-9.-]{1,10}$/:/^(?:[A-Z0-9]{1,24}|[a-z0-9-]{1,40}:[A-Za-z0-9]{20,100})$/).test(t)){statusLine.textContent='Invalid symbol';return}
- location.hash=k;route();frames[k].src='/'+k+'?symbol='+encodeURIComponent(t)
-};
-addEventListener('hashchange',route);route();poll();setInterval(poll,5000);
+ show(k,t)
+}
+addEventListener('hashchange',()=>route());route();poll();setInterval(poll,5000);setInterval(()=>{if(current==='discover')reload()},60000)
 </script></html>

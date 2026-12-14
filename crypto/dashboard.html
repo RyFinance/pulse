@@ -93,6 +93,8 @@ if(data.scan){
  const s=data.scan;
  $('stamp').innerHTML='Candle close · '+when(s.as_of)+'<br>Scanned · '+when(s.observed)+(Date.now()-s.as_of>=14400000?'<br>Historical snapshot':'');
  $('coverage').textContent=s.contracts+' top-100 altcoin perpetuals checked (rank snapshot '+(s.rank_date||'unavailable')+') · '+s.excluded+' below liquidity or history requirements · '+Object.keys(s.errors).length+' unavailable. Fresh setups score at least 65/100. Extended setups have already moved at least 25% in 24h or 40% in 72h in the signal direction.';
+ const sym=new URLSearchParams(location.search).get('symbol')
+ if(sym){$('stage').value='All stages';$('search').value=sym}
  for(const id of ['stage','side','tail','search','poolSize'])$(id).addEventListener('input',renderRows);renderRows();window.addEventListener('resize',draw);
 }else{$('scanBody').textContent='Run python3 swing.py scan to populate this view.'}
 function rate(events,side,level){const complete=events.filter(e=>e.side===side&&e.complete);return complete.filter(e=>e.best>=level).length+' / '+complete.length}
