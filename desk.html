@@ -39,7 +39,7 @@ footer{border-top:1px solid var(--line);padding:6px 12px;font:11px var(--mono);c
 @media(max-width:520px){td,th{padding:7px 4px}tr>:nth-child(6){display:none}}
 </style>
 <header class="hdr"><div class="brand"><b>PULSE</b><span>Market research</span></div>
-<nav class="tabs"><a class="tab" href="#discover">Discover</a><a class="tab" href="#equities">Stocks</a><a class="tab" href="#crypto">Catalysts</a><a class="tab" href="#swing">Swings</a></nav>
+<nav class="tabs"><a class="tab" href="#discover">Discover</a><a class="tab" href="#equities">Stocks</a><a class="tab" href="#crypto">Catalysts</a><a class="tab" href="#swing">Swings</a><a class="tab" href="#track">Track record</a></nav>
 <form class="hdr-r"><select aria-label="Asset class"><option value="equities">Stock</option><option value="crypto">Crypto</option></select><input aria-label="Open symbol" placeholder="Ticker or contract" required maxlength="150"><button class="hbtn">Open ↵</button><button type="button" class="hbtn" id="update" hidden>Refresh</button><small id="status" role="status"></small></form></header>
 <div id="home">
 <aside id="filters"></aside>
@@ -48,7 +48,7 @@ footer{border-top:1px solid var(--line);padding:6px 12px;font:11px var(--mono);c
 <footer>Ranked within each asset class · stocks 1 session · crypto 24h</footer></section>
 <aside id="detail"></aside></div>
 <script>
-const el=id=>document.getElementById(id),frames={},urls=['discover','equities','crypto','swing'],type=document.querySelector('select'),field=document.querySelector('form input'),update=el('update'),statusLine=el('status')
+const el=id=>document.getElementById(id),frames={},urls=['discover','equities','crypto','swing','track'],type=document.querySelector('select'),field=document.querySelector('form input'),update=el('update'),statusLine=el('status')
 let current,jobs={},rows=[],filter='All markets',selection='',pins=new Set(JSON.parse(localStorage.getItem('pulse.pins')||'[]'))
 const key=r=>r.market+':'+r.symbol
 const esc=v=>String(v??'—').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
@@ -56,10 +56,10 @@ const age=t=>t?Math.max(0,(Date.now()/1000-t)/60):Infinity
 const stale=r=>age(r.stamp)>(r.market==='Stock'?120:r.contract?300:30)
 const elapsed=t=>!t?'—':age(t)<60?Math.floor(age(t))+'m':Math.floor(age(t)/60)+'h'
 const price=v=>v==null?'—':v.toLocaleString('en-US',{maximumSignificantDigits:7})
-const tags=['All markets','Stocks','Crypto','Pinned','Diamond','New','Rising','Catalyst','Swing','Aligned','Conflict']
+const tags=['All markets','Stocks','Crypto','Pinned','Diamond','New','Rising','Catalyst','Swing','Aligned','Conflict','Volume spike','Relative strength','Early momentum','Confluence','Fast catalyst']
 function match(r,k){return k==='All markets'||k==='Stocks'&&r.market==='Stock'||k===r.market||k==='Pinned'&&pins.has(key(r))||r.tags.includes(k)}
 function draw(){
- el('filters').innerHTML=tags.map((t,i)=>([0,4,8].includes(i)?'<div class="cap">'+({0:'Universe',4:'Discovery',8:'Crypto setups'})[i]+'</div>':'')+'<button class="'+(filter===t?'on':'')+'">'+t+'<small>'+rows.filter(r=>match(r,t)).length+'</small></button>').join('')
+ el('filters').innerHTML=tags.map((t,i)=>([0,4,8,11].includes(i)?'<div class="cap">'+({0:'Universe',4:'Discovery',8:'Crypto setups',11:'Research signals'})[i]+'</div>':'')+'<button class="'+(filter===t?'on':'')+'">'+t+'<small>'+rows.filter(r=>match(r,t)).length+'</small></button>').join('')
  el('filters').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{filter=tags[i];reset()})
  const q=el('query').value.trim().toLowerCase(),sort=el('order').value
  const value=r=>sort==='loss'?(r.move==null?-Infinity:-r.move):r[sort]??-Infinity

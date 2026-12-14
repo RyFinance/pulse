@@ -15,7 +15,7 @@ One local desk for US stock discovery, crypto catalysts and swing research. Keyf
 
 ## Start the combined desk
 
-Use Python 3.11 or newer with the dependencies below. Run `python server.py` and open [Pulse](http://127.0.0.1:8790/). On macOS, `app/build.sh` builds a single Pulse window. Stop older Pulse servers on that port first.
+Use Python 3.11 or newer with the dependencies below. Run `python server.py` and open [Pulse](http://127.0.0.1:8790/). On macOS, `app/build.sh` builds a single Pulse window. The Mac app uses port 8797 and records the current Python interpreter at build time. Keep the checkout and environment in place.
 
 - **Stocks** opens the equity rankings, company charts, comparisons and watchlist.
 - **Catalysts** opens the crypto monitor, market profiles and news tape. Choose **Refresh feed** to collect a snapshot. The symbol box can open a chart before the first collection.
@@ -24,6 +24,16 @@ Use Python 3.11 or newer with the dependencies below. Run `python server.py` and
 The top search distinguishes stock and crypto symbols. Discover combines completed stock rankings, crypto swing scans and catalyst leads. Filter by market or signal, pin symbols locally and select a row to inspect evidence and open its research view. Peer percentile compares scored candidates within each market and averages tied ranks. A single scored candidate has no percentile. A coin with both sources keeps its swing score and shows catalyst evidence alongside it. Check snapshot age before relying on a result. Scores retain each engine’s own scale. Stock refresh runs on the Pulse schedule. Crypto collection and scans start on request. Both use the local Pulse scraper for optional X access, with no second login required.
 
 Run `python -m unittest test_desk` and `python -m unittest discover -s crypto` to check the integration and research engines.
+
+## Track record
+
+Open **Track record** in Pulse. Choose Stock or Crypto and switch between Historical replay and Recorded observations. Filter individual events by ticker and signal. Discover also filters the latest completed daily scan. Run the stock rankings and crypto scans first to populate the universe. While the server runs, the study rebuilds roughly hourly with daily cached bars and checks local news snapshots every five minutes. Run `python research.py` with the server stopped for a manual rebuild.
+
+- Daily bars come from Yahoo (stocks vs SPY) and Binance USDT perpetuals (crypto vs BTC). The replay uses up to two years for the current candidates. This has selection and survivorship bias.
+- Signals include 2× volume vs 20 prior sessions, five-session relative strength of at least +4 points, accelerating two-session momentum above 2% below the previous 20-close high, and two or more signals together.
+- From the next open, log 1, 7 and 30 session close returns. Replay averages exclude incomplete 30-session windows. Hit rate counts entries reaching +5% for stocks or +10% for crypto at a close within seven sessions. Coverage counts moves from a trailing seven-close low flagged from the low until just before crossing. Reset at each crossing.
+- Recorded observations live in `history/research/` and start at first local observation. Fast catalyst looks for two distinct outlet or author IDs using two shared topic words within an hour. This is a proxy for pickup velocity. Historical news coverage is insufficient for a retrospective test.
+- Returns are gross long-side observations with overlapping windows. They exclude dividends, trading costs and funding. These results do not estimate portfolio performance.
 
 ## How it hunts
 

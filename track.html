@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse · Track record</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+html,body{overflow:auto;height:auto;color:var(--tx);background:#18181a;font:12px var(--sans)}
+main{max-width:1450px;margin:auto;padding:16px}
+header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+select,input,button{background:#242429;border:1px solid var(--line);border-radius:4px;color:inherit;padding:7px;font:12px var(--sans);color-scheme:dark}
+button{cursor:pointer}button:hover{color:var(--acc)}
+p,summary,small{color:#aaaab5;line-height:1.6}summary{cursor:pointer}
+h2{font:600 14px var(--sans);margin:16px 0 8px}
+.box{overflow:auto;border:1px solid var(--line);margin:12px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font:12px var(--mono)}
+td,th{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
+th{font:500 11px var(--sans);background:#222226;color:#acacba}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#22232a}
+.pos{color:#54c593}.neg{color:#eb747a}
+meter{width:64px;height:8px;accent-color:#81adff;margin-right:8px}
+strong{font:600 19px var(--mono);color:#91baff}
+#note{margin-left:auto}
+</style>
+<main>
+<header><select aria-label="Market" id="market"><option>Stock</option><option>Crypto</option></select>
+<select aria-label="History" id="mode"><option>Historical replay</option><option>Recorded observations</option></select>
+<button id="refresh">Reload</button><small id="note" role="status">Reading daily bars…</small></header>
+<div id="intro"></div>
+<div class="box"><table><thead id="labels"></thead><tbody id="stats"></tbody></table></div>
+<details><summary>Rules, timing and limitations</summary>
+<p>Volume spike ≥2× prior 20-session mean. Relative strength beats SPY or BTC by ≥4 percentage points over five sessions. Early momentum rises over 2% in two sessions, faster than the preceding two, below the prior 20-close high. Confluence requires two or more. Fast catalyst requires two publisher or author IDs sharing two topic words within the previous hour. This proxy can include syndicated stories and is tracked prospectively only.</p>
+<p>Long-only event study. Enter next open, measure to session 1, 7 and 30 closes. Win = positive 7-session return. Hit = any of seven closes reaches the target from entry. Replay averages require all 30 forward sessions. The event log also shows partial outcomes. Recorded observations use the first open after the UTC observation date. Missing outcomes stay blank. All sessions includes unflagged days.</p>
+<p>Move coverage counts the first close reaching the target above the lowest of the previous seven closes, resetting at each crossing. Caught means a flag from that low through the day before crossing. Lead is median sessions from first flag to crossing among catches. Coverage includes recent moves without 30-session outcomes.</p>
+<p>Yahoo stock bars and Binance USDT perpetual bars. Current universe selection introduces hindsight bias. Signals overlap. Returns exclude dividends, fees, slippage and funding. This measures individual events, not compounded portfolio performance.</p></details>
+<h2>Signal history</h2>
+<div class="row"><input id="symbol" placeholder="Filter symbol" aria-label="Filter symbol"><select id="signal" aria-label="Signal"></select><button id="prev">Previous</button><button id="next">Next</button><small id="count"></small></div>
+<div class="box"><table><thead><tr><th>Date UTC</th><th>Symbol</th><th>Signals</th><th>1 session</th><th>7 sessions</th><th>30 sessions</th><th>Target session</th></tr></thead><tbody id="log"></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let report,live,events,page=0,rows=[]
+const pct=x=>x==null?'—':x.toFixed(2)+'%'
+const ret=x=>'<td class="'+(x>0?'pos':x<0?'neg':'')+'">'+pct(x)+'</td>'
+const safe=x=>String(x).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')
+function draw(){
+ if(!report)return
+ const m=$('market').value,r=report.markets[m],recorded=$('mode').selectedIndex,target=m==='Stock'?5:10
+ const stats=recorded?live.stats[m]:r.replay
+ const [hits,lead]=r.catches.Any
+ $('note').textContent=r.symbols+' instruments · '+r.missing.length+' excluded · bars '+r.start+' – '+r.end
+ $('intro').innerHTML=recorded?'<p>Observed by this installation, once per signal and symbol per UTC day. Outcomes accrue as daily bars close. N7 counts completed seven-session windows.</p>':
+ '<h2>Moves of +'+target+'% within seven sessions</h2><strong>'+pct(r.episodes?100*hits/r.episodes:null)+'</strong> caught before crossing · '+hits.toLocaleString()+' of '+r.episodes.toLocaleString()+' moves · <strong>'+(lead??'—')+'</strong> sessions median lead<p>Reconstructed on today’s universe. Hit rate measures alerts that reached +'+target+'% from the next open. Coverage measures moves flagged before crossing.</p>'
+ $('labels').innerHTML='<tr>'+['Signal','Events','N7','Avg 1','Avg 7','Avg 30','Win 7','Hit +'+target+'%',...(recorded?[]:['Coverage','Lead'])].map(s=>'<th>'+s+'</th>').join('')+'</tr>'
+ $('stats').innerHTML=stats.map(x=>{
+ const c=r.catches[x.signal],rate=c&&r.episodes?100*c[0]/r.episodes:null
+ return '<tr><td>'+safe(x.signal)+'</td><td>'+x.n.toLocaleString()+'</td><td>'+x.mature.toLocaleString()+'</td>'+x.means.map(ret).join('')+'<td>'+pct(x.win)+'</td><td>'+pct(x.hit)+'</td>'+(recorded?'':'<td>'+(rate==null?'—':'<meter max="100" value="'+rate+'"></meter>'+pct(rate))+'</td><td>'+(c?.[1]??'—')+'</td>')+'</tr>'}).join('')
+ $('signal').innerHTML='<option value="">All signals</option>'+stats.filter(x=>x.signal!=='All sessions').map(x=>'<option>'+safe(x.signal)+'</option>').join('')
+ filter()
+}
+function filter(){
+ page=0
+ rows=($('mode').selectedIndex?live.events:events).filter(x=>x[1].startsWith($('market').value+':')&&x[1].split(':')[1].includes($('symbol').value.trim().toUpperCase())&&x[2].includes($('signal').value))
+ render()
+}
+function render(){
+ const start=page*30
+ $('count').textContent=rows.length?(start+1)+'–'+Math.min(start+30,rows.length)+' of '+rows.length:'No matching signals'
+ $('prev').disabled=!page;$('next').disabled=start+30>=rows.length
+ $('log').innerHTML=rows.slice(start,start+30).map(([t,k,s,a,b,c,l])=>'<tr><td>'+safe(t)+'</td><td>'+safe(k.split(':')[1])+'</td><td>'+safe(s)+'</td>'+[a,b,c].map(ret).join('')+'<td>'+(l??(b==null?'Pending':'Miss'))+'</td></tr>').join('')
+}
+async function load(){
+ try{
+ const data=await Promise.all(['report','events','live'].map(k=>fetch('/api/'+k).then(r=>r.json())))
+ if(data.some(x=>!x)){ $('note').textContent='Waiting for first study · retrying in 15s';setTimeout(load,15000);return }
+ ;[report,events,live]=data;draw()
+ }catch{$('note').textContent='Study unavailable · reload to retry'}
+}
+$('market').onchange=$('mode').onchange=draw
+$('signal').onchange=$('symbol').oninput=filter
+$('prev').onclick=()=>{page--;render()}
+$('next').onclick=()=>{page++;render()}
+$('refresh').onclick=load
+load()
+</script></html>

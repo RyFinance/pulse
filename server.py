@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import desk
 import discovery
+import research
 import subprocess
 import ranker
 import watchlist
@@ -103,11 +104,16 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html", "/equities", "/crypto", "/swing"):
             self._send(200, desk.page(path).encode(), "text/html; charset=utf-8")
+        elif path == "/track":
+            self._send(200, (desk.ROOT / "track.html").read_bytes(), "text/html; charset=utf-8")
+        elif path in ("/api/report", "/api/events", "/api/live"):
+            file = research.CACHE / (path[5:] + ".json")
+            self._send(200, file.read_bytes() if file.exists() else b"null")
         elif path == "/api/discovery":
             try:
                 stocks = json.loads(ranker.OUT.read_text()) if ranker.OUT.exists() else {}
                 rows = discovery.discover(stocks, desk.read("news", {}), desk.read("scan", {}))
-                self._send(200, desk.payload(rows).encode())
+                self._send(200, desk.payload(research.enrich(rows)).encode())
             except (OSError, KeyError, ValueError, TypeError):
                 self._send(503, b'{"error":"Snapshot unavailable"}')
         elif path == "/theme.css":
@@ -192,5 +198,6 @@ if __name__ == "__main__":
     soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
     resource.setrlimit(resource.RLIMIT_NOFILE, (min(8192, hard), hard))
     threading.Thread(target=loop, daemon=True).start()
+    threading.Thread(target=research.worker, daemon=True).start()
     print(f"Pulse on http://127.0.0.1:{PORT} — re-rank every {INTERVAL_MIN:g} min", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

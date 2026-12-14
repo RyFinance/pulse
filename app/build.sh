@@ -17,6 +17,10 @@ rm -rf "$OUT"; mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
 swiftc -O -o "$OUT/Contents/MacOS/$NAME" "$HERE/DashApp.swift" -framework Cocoa -framework WebKit
 cp "$HERE/app.json" "$OUT/Contents/Resources/app.json"
 
+PYTHON="$(python -c 'import sys; print(sys.executable)')"
+case "$PYTHON" in *"'"*) echo "Unsupported quote in interpreter path"; exit 1;; esac
+plutil -replace start -string "env PULSE_PORT=8797 '$PYTHON' server.py" "$OUT/Contents/Resources/app.json"
+
 # icon
 set -- $ICON
 swiftc -o "$TMP/icon" "$HERE/icon.swift" -framework Cocoa
@@ -38,8 +42,8 @@ cat > "$OUT/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>$ID</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>2.1</string>
+  <key>CFBundleVersion</key><string>21</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.finance</string>
   <key>NSHighResolutionCapable</key><true/>
