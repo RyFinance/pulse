@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keyframe · Catalyst Desk</title>
+<title>Pulse · Catalyst Desk</title>
 <style>
 /*TENOR_CSS*/
 :root{color-scheme:dark} .term{grid-template-columns:225px minmax(0,1fr) 280px}
@@ -42,7 +42,7 @@
 @media(max-width:675px){.term{height:auto;min-height:100vh;grid-template-columns:126px minmax(0,1fr);grid-template-rows:44px 38px minmax(480px,auto) auto 24px;grid-template-areas:"hdr hdr" "bar bar" "side main" "ticket ticket" "foot foot"} .brand,.cmd{width:126px}.metrics{grid-template-columns:repeat(2,1fr)}html,body{overflow:auto}.chart{height:230px}.lead{padding:8px}.hero{padding:9px}}
 </style>
 <div class="term">
-<header class="hdr"><div class="brand"><b>KEYFRAME</b><span>Crypto catalyst desk</span></div>
+<header class="hdr"><div class="brand"><b>PULSE</b><span>Crypto catalyst desk</span></div>
 <nav class="tabs"><button class="tab on" id="deskTab">Monitor</button><button class="tab" id="marketTab">Market</button><button class="tab" id="newsTab">News tape</button></nav>
 <div class="hdr-r"><button id="focusChart" class="hbtn" aria-pressed="false">Chart only</button><button id="reload" class="hbtn">Reload</button></div></header>
 <div class="bar"><label class="cmd"><span class="cmd-k">/</span><input id="q" placeholder="Ticker · Enter to open" aria-label="Search"></label>
@@ -149,6 +149,14 @@ function scenarios(r){
  return '<section class="box"><div class="boxbar"><h2>Price scenarios</h2><span class="mut m">14h ATR '+px(atr)+'</span></div><div class="scenarioGrid">'+lane(1,up,labels[0])+lane(-1,down,labels[1])+'</div><p class="pad mut">Triggers use the last 24 closed hourly bars and latest price. Zones extend 1–2 hourly ATR beyond the trigger. Conditional chart levels without estimated odds.</p></section>';
 }
 
+const tickerBridge=window.webkit?.messageHandlers?.tickerLookup || (location.protocol==='http:' && {
+ async postMessage(msg){
+  let result;
+  try{result=await (await fetch('/api/desk/lookup',{method:'POST',headers:{'X-Pulse':'desk'},body:JSON.stringify(msg)})).json()}
+  catch{result={error:'Local lookup unavailable'}}
+  window.stillLookupResult(msg.id,msg.mode,result)
+ }
+});
 function openTicker(){
  const input=$('q').value.trim();
  const ticker=input.includes(':')?input.replace(/^[^:]+/,x=>x.toLowerCase()):
@@ -158,7 +166,7 @@ function openTicker(){
  lookup={id:String(++requestId)+':'+Date.now(),ticker,posts:seed.slice(0,40),waiting:true};
  tape=false;marketView=false;
  render();
- const bridge=window.webkit?.messageHandlers?.tickerLookup;
+ const bridge=tickerBridge;
  if(!bridge){lookup.error='Open Keyframe.app to load live ticker charts.';lookup.waiting=false;render();return;}
  bridge.postMessage({id:lookup.id,ticker,mode:'market'});
 }
@@ -173,11 +181,11 @@ window.stillLookupResult=(id,mode,result)=>{
   Object.assign(lookup,result,{waiting:false});
   lookup.searching=true;
   const coin=result.coin||lookup.ticker.replace(/(USDT|USDC|USD)$/,'')||lookup.ticker;
-  if(/^[A-Z0-9]{1,24}$/.test(coin))window.webkit.messageHandlers.tickerLookup.postMessage({id,ticker:coin,mode:'news'});
+  if(/^[A-Z0-9]{1,24}$/.test(coin))tickerBridge.postMessage({id,ticker:coin,mode:'news'});
   else lookup.searching=false;
   if(result.contract&&Number.isFinite(result.price)){
    lookup.cmcPending=true;
-   window.webkit.messageHandlers.tickerLookup.postMessage({id,ticker:coin,mode:'cmc',contract:result.contract,price:String(result.price)});
+   tickerBridge.postMessage({id,ticker:coin,mode:'cmc',contract:result.contract,price:String(result.price)});
   }
  }else if(mode==='cmc'){
   lookup.cmc=result.cmc;lookup.cmcPending=false;
@@ -243,7 +251,7 @@ function render(){
  bindChart(r);
 }
 function requestHistory(r){
- const key=historyKey(r), bridge=window.webkit?.messageHandlers?.tickerLookup;
+ const key=historyKey(r), bridge=tickerBridge;
  if(historyCache.has(key))return historyCache.get(key);
  if(!bridge)return {error:'Longer history is available in Keyframe.app.'};
  const item={pending:true,id:'history-'+(++historyId)+'-'+Date.now(),key};
@@ -310,6 +318,9 @@ $('reload').onclick=()=>location.reload();
 window.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
 
 $('status').textContent=(Date.now()/1000-data.updated>900?'STALE · ':'')+'Checked '+time(data.updated)+' · '+Object.entries(data.status).map(([k,v])=>k+' '+(v.error? v.count+' read · '+v.error:v.count+' read')).join(' · ');
-render();setInterval(()=>{if(!lookup&&document.activeElement!==$('q'))location.reload()},300000);
+render();
+const querySymbol=new URLSearchParams(location.search).get('symbol');
+if(querySymbol){$('q').value=querySymbol;openTicker()}
+setInterval(()=>{if(!lookup&&document.activeElement!==$('q'))location.reload()},300000);
 }
 </script></html>

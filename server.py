@@ -17,6 +17,8 @@ import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import desk
+import subprocess
 import ranker
 import watchlist
 
@@ -98,8 +100,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if path in ("/", "/index.html"):
-            self._send(200, DASH.read_bytes(), "text/html; charset=utf-8")
+        if path in ("/", "/index.html", "/equities", "/crypto", "/swing"):
+            self._send(200, desk.page(path).encode(), "text/html; charset=utf-8")
+        elif path == "/api/highlights":
+            self._send(200, json.dumps(desk.highlights()).encode())
+        elif path == "/api/desk":
+            self._send(200, json.dumps(desk.states).encode())
         elif path == "/api/rankings":
             body = ranker.OUT.read_bytes() if ranker.OUT.exists() else b'{"results":[]}'
             self._send(200, body)
@@ -124,6 +130,27 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b'{"error":"not found"}')
 
     def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/api/desk/"):
+            if self.headers.get("X-Pulse") != "desk" or self.headers.get("Host") not in (
+                f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"
+            ):
+                return self._send(403, b'{}')
+            job = path.removeprefix("/api/desk/")
+            if job in desk.JOBS:
+                desk.refresh(job)
+                return self._send(202, b'{}')
+            if job != "lookup":
+                return self._send(404, b'{}')
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size <= 1024:
+                    raise ValueError()
+                result = desk.lookup(json.loads(self.rfile.read(size)))
+                return self._send(200, json.dumps(result).encode())
+            except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError):
+                return self._send(400, b'{"error":"Lookup unavailable"}')
+
         if self.path.split("?", 1)[0] == "/api/run":
             started = not state["running"]
             if started:

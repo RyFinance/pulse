@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · Markets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18181a;color:#dbdce1;font:13px -apple-system,system-ui;height:100dvh;display:flex;flex-direction:column}
+header{background:#131315;border-bottom:1px solid #37373a;display:flex;align-items:center;gap:6px;padding:6px 14px;flex-wrap:wrap}
+b{letter-spacing:2px;padding-right:12px}a,button,input,select{font:inherit;background:none;color:#aaaeb9;border:0;padding:7px 9px;text-decoration:none;cursor:pointer}
+input{width:150px;color:white;cursor:text}form{margin-left:auto;background:#202024;border:1px solid #36363b}
+a[aria-current=true],button:hover,a:hover{background:#292e3c;color:#abc6ff}
+iframe{flex:1;border:0;width:100%;min-height:0}small{color:#abb5c9}nav{display:flex}
+#leaders{display:flex;overflow-x:auto;background:#1c1c20;border-bottom:1px solid #333339}
+#leaders button{font:11px Menlo,monospace;white-space:nowrap;border-right:1px solid #36363a;color:#b4cfff}
+#leaders button[data-market=crypto]{color:#92dfca}
+#leaders:empty{display:none}
+</style>
+<header><b>PULSE</b><nav><a href="#equities">Stocks</a><a href="#crypto">Catalysts</a><a href="#swing">Swings</a></nav>
+<button id="update" hidden>Refresh</button><small id="status" role="status"></small>
+<form><select aria-label="Asset class"><option value="equities">Stock</option><option value="crypto">Crypto</option></select><input aria-label="Open symbol" placeholder="Ticker or contract" required maxlength="150"><button>Open ↵</button></form></header><div id="leaders" aria-label="Stock rankings and crypto catalysts"></div>
+<script>
+const urls=['equities','crypto','swing'], frames={}, statusLine=document.querySelector('small'),
+ update=document.querySelector('#update'), type=document.querySelector('select'), field=document.querySelector('input');
+let current, jobs={};
+function route(){
+ const key=location.hash.slice(1);
+ current=urls.includes(key)?key:'equities';
+ type.value=current==='equities'?'equities':'crypto';
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+current)));
+ if(!frames[current]){
+  const f=document.createElement('iframe'); f.src='/'+current; f.title=current; frames[current]=f;document.body.append(f);
+ }
+ for(const [k,f] of Object.entries(frames))f.hidden=k!==current;
+ display();
+}
+function display(){
+ const state=jobs[current];
+ update.hidden=current==='equities'; update.disabled=state==='running';
+ update.textContent=current==='swing'?'Run scan':'Refresh feed';
+ statusLine.textContent=update.hidden?'':state==='running'?'Collecting…':state==='failed'?'Refresh failed · retry':state==='idle'?'Refresh to collect latest data':'';
+}
+async function poll(){
+ try{
+ const next=await (await fetch('/api/desk')).json();
+ for(const k of Object.keys(next))if(jobs[k]==='running'&&next[k]==='ready'&&frames[k]){frames[k].contentWindow.location.reload();leaders()}
+ jobs=next;display()
+ }catch{statusLine.textContent='Service unavailable'}
+}
+update.onclick=async()=>{
+ const key=current;
+ jobs[key]='running';display();
+ try{const r=await fetch('/api/desk/'+key,{method:'POST',headers:{'X-Pulse':'desk'}});if(!r.ok)throw Error();await poll()}
+ catch{jobs[key]='failed';display()}
+};
+async function leaders(){
+ try{
+  const rows=await (await fetch('/api/highlights')).json()
+  document.querySelector('#leaders').replaceChildren(...rows.map(r=>{
+   const button=document.createElement('button')
+   button.dataset.market=r.market
+   button.textContent=[r.market==='crypto'?'CRYPTO':'US',r.symbol,r.detail,r.score].filter(v=>v!=null).join('  ')
+   button.onclick=()=>{type.value=r.market;field.value=r.symbol;document.querySelector('form').requestSubmit()}
+   return button
+  }))
+ }catch{document.querySelector('#leaders').replaceChildren()}
+}
+leaders();setInterval(leaders,60000)
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const k=type.value, text=field.value.trim(), t=text.includes(':')?text:text.toUpperCase();
+ if(!(k==='equities'?/^[A-Z0-9.-]{1,10}$/:/^(?:[A-Z0-9]{1,24}|[a-z0-9-]{1,40}:[A-Za-z0-9]{20,100})$/).test(t)){statusLine.textContent='Invalid symbol';return}
+ location.hash=k;route();frames[k].src='/'+k+'?symbol='+encodeURIComponent(t)
+};
+addEventListener('hashchange',route);route();poll();setInterval(poll,5000);
+</script></html>

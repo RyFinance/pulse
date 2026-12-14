@@ -9,10 +9,21 @@
   <img alt="anti-pump" src="https://img.shields.io/badge/anti--pump-gated-0a0a0a?style=flat-square&labelColor=0a0a0a&color=8a8a8a">
 </p>
 
-<p align="center"><b>Pulse hunts small and niche companies that are quietly dominating, before everyone knows the name.</b><br>
-Not "MU has crazy revenue." The point is finding the next one while it's $500M, not $500B.</p>
+# Pulse
 
----
+One local desk for US stock discovery, crypto catalysts and swing research. Keyframe's research engines live in [crypto](crypto/) and run through the Pulse server.
+
+## Start the combined desk
+
+Use Python 3.11 or newer with the dependencies below. Run `python server.py` and open [Pulse](http://127.0.0.1:8790/). On macOS, `app/build.sh` builds a single Pulse window. Stop older Pulse servers on that port first.
+
+- **Stocks** opens the equity rankings, company charts, comparisons and watchlist.
+- **Catalysts** opens the crypto monitor, market profiles and news tape. Choose **Refresh feed** to collect a snapshot. The symbol box can open a chart before the first collection.
+- **Swings** opens perpetual setups and historical studies. Choose **Run scan** for fresh setups. See [research commands](crypto/README.md#research-scanner) for backtests and replays, run from the crypto directory.
+
+The top search distinguishes stock and crypto symbols. Select a ranked name in the shared strip to open its details. Scores retain each engine’s own scale. Stock refresh runs on the Pulse schedule. Crypto collection and scans start on request. Both use the local Pulse scraper for optional X access, with no second login required.
+
+Run `python -m unittest test_desk` and `python -m unittest discover -s crypto` to check the integration and research engines.
 
 ## How it hunts
 

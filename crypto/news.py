@@ -15,7 +15,7 @@ from cmc import refresh, resolve
 from swing import OUT, atomic, save
 
 ROOT = Path(__file__).resolve().parent
-pulse = Path(os.environ.get("KEYFRAME_PULSE_DIR", ROOT.parent / "pulse"))
+pulse = Path(os.environ.get("KEYFRAME_PULSE_DIR", ROOT.parent))
 if (pulse / "scraper.py").is_file():
     sys.path.insert(0, str(pulse))
     import scraper

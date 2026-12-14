@@ -1088,7 +1088,10 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-t]");if(el&&!e.target.closest("#drawer"))openT(el.dataset.t)});
 addEventListener("resize",()=>{const c=$("#chart");if(c&&$("#drawer").classList.contains("open")){const k=c.dataset.t+"|"+RANGE;if(chartCache[k])drawChart(chartCache[k])}});
 $("#scrim").onclick=closeT;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeT()});
-load();poll();setInterval(poll,15000);wlLoad();setInterval(wlLoad,60000);
+load().then(()=>{
+ const t=new URLSearchParams(location.search).get('symbol');
+ if(t&&/^[A-Z0-9.-]{1,10}$/.test(t))openT(t);
+});poll();setInterval(poll,15000);wlLoad();setInterval(wlLoad,60000);
 </script>
 </body>
 </html>

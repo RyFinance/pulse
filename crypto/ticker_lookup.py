@@ -115,7 +115,8 @@ def search(ticker):
         if aliases
         else None
     )
-    data = json.loads((OUT / "news.json").read_text())
+    path = OUT / "news.json"
+    data = json.loads(path.read_text()) if path.exists() else {"posts": []}
     posts = [
         p
         for p in data["posts"]

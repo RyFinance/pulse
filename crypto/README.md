@@ -1,3 +1,7 @@
+# Pulse · Keyframe research engine
+
+Use the [Pulse launcher](../README.md) for the combined application. The instructions below cover the standalone crypto tools. Run these commands from this directory.
+
 # Keyframe
 
 ![Keyframe banner with a custom K mark and historical and projected candles](docs/banner.png)
@@ -14,7 +18,7 @@ app/install.sh
 open -a Keyframe
 ```
 
-Run `python3 news.py` to refresh the local feed. Reddit works through a public archive. If you already use Pulse, put it next to this checkout or set `KEYFRAME_PULSE_DIR` to its folder. X collection uses Pulse's configured adapter, browser packages, and saved login. Set `KEYFRAME_PYTHON` for installation if Pulse uses a different Python environment. Credentials and generated data stay outside Git.
+Run `python3 news.py` to refresh the local feed. Reddit works through a public archive. The parent directory supplies Pulse by default. Set `KEYFRAME_PULSE_DIR` to override it. X collection uses Pulse's configured adapter, browser packages, and saved login. Set `KEYFRAME_PYTHON` for installation if Pulse uses a different Python environment. Credentials and generated data stay outside Git.
 
 Type a ticker and press **Enter**. Keyframe checks Binance perpetuals and spot pairs, then searches GeckoTerminal for a matching pool. Use a network and token address for ambiguous or unlisted tickers, for example `eth:0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c`. Coverage depends on the exchange listing or tracked pool. DEX quotes show the selected pool and may start later than the token itself.
 
