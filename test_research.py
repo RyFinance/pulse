@@ -1,9 +1,25 @@
 import unittest
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from unittest.mock import patch
+import research
 from collections import defaultdict
 from research import detect, moves, outcome, summary, velocity, SIGNALS, BASE
 
 
 class ReplayTest(unittest.TestCase):
+    def test_first_launch(self):
+        with TemporaryDirectory() as root, patch.object(
+            research, "sources", return_value={}
+        ):
+            path = Path(root) / "history" / "research" / "observations.json"
+            with patch.object(research, "JOURNAL", path):
+                for stamp in [1000, 2000]:
+                    journal = research.observe({"Stock:ABC": [SIGNALS[0]]}, stamp)
+                self.assertEqual(
+                    list(journal.values()), [["Stock:ABC", SIGNALS[0], 1000]]
+                )
+
     def test_prior_only(self):
         bars = [[100, 100, 10] for _ in range(21)]
         bars[0][1] = 110

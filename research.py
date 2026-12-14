@@ -203,7 +203,7 @@ def observe(current, now):
         for flag in flags:
             ident = "|".join([date(now), key, flag])
             journal.setdefault(ident, [key, flag, now])
-    JOURNAL.parent.mkdir(exist_ok=True)
+    JOURNAL.parent.mkdir(parents=True, exist_ok=True)
     save(JOURNAL, journal)
     return journal
 
